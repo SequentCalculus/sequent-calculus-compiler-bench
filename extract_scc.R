@@ -10,12 +10,16 @@
 # code_size is the number of assembly instructions in <benchmark>.asm
 # (comments, blank lines, labels and directives are not counted);
 # mean_time is hyperfine's mean in seconds.
+#
+# Also writes the same data as a Markdown table to results/scc_comparison.md,
+# with new/old ratios and their geometric means.
 
 results_old  <- "results/old"
 results_new  <- "results/new"
 assembly_old <- "target_scc/assembly/old"
 assembly_new <- "target_scc/assembly/new"
 output_file  <- "results/scc_comparison.csv"
+markdown_file <- "results/scc_comparison.md"
 
 # Mean time of the scc command in every hyperfine csv of `dir`, keyed by benchmark name.
 read_mean_times <- function(dir) {
@@ -67,3 +71,40 @@ comparison <- data.frame(
 
 write.csv(comparison, output_file, row.names = FALSE, quote = FALSE)
 cat("Wrote", nrow(comparison), "benchmarks to", output_file, "\n")
+
+# Markdown table with new/old ratios; a ratio below 1 means new is smaller or faster.
+geometric_mean <- function(x) {
+  x <- x[is.finite(x) & x > 0]
+  if (length(x) == 0) NA_real_ else exp(mean(log(x)))
+}
+format_count <- function(x) ifelse(is.na(x), "–", format(x, big.mark = ",", trim = TRUE))
+format_time  <- function(x) ifelse(is.na(x), "–", sprintf("%.3f", x))
+format_ratio <- function(x) ifelse(is.na(x), "–", sprintf("%.2f×", x))
+
+size_ratio <- comparison$code_size_new / comparison$code_size_old
+time_ratio <- comparison$mean_time_new / comparison$mean_time_old
+
+table_rows <- paste0(
+  "| ", comparison$benchmark_name,
+  " | ", format_count(comparison$code_size_old),
+  " | ", format_count(comparison$code_size_new),
+  " | ", format_ratio(size_ratio),
+  " | ", format_time(comparison$mean_time_old),
+  " | ", format_time(comparison$mean_time_new),
+  " | ", format_ratio(time_ratio),
+  " |"
+)
+markdown <- c(
+  "# scc comparison: old vs. new",
+  "",
+  "| Benchmark | Instructions (old) | Instructions (new) | Size ratio | Mean time old (s) | Mean time new (s) | Time ratio |",
+  "|---|--:|--:|--:|--:|--:|--:|",
+  table_rows,
+  paste0("| **Geometric mean** | | | **", format_ratio(geometric_mean(size_ratio)),
+         "** | | | **", format_ratio(geometric_mean(time_ratio)), "** |"),
+  "",
+  "Ratios are new / old: below 1.00× means the new version is smaller or faster;",
+  "above 1.00× means it is larger or slower."
+)
+writeLines(markdown, markdown_file, useBytes = TRUE)
+cat("Wrote", markdown_file, "\n")

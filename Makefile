@@ -22,8 +22,7 @@ else
 endif
 
 non_scc_languages = --exclude-language rust,mlton,smlnj,ocaml,effekt,koka
-
-# See `extract_scc.R` for easy comparison of two scc versions 
+ 
 .PHONY: bench-scc
 bench-scc:
 ifeq ($(name),)
@@ -31,6 +30,11 @@ ifeq ($(name),)
 else
 	ulimit -s $(stack_size) && cargo run -- -n $(name) $(non_scc_languages)
 endif
+
+# See `extract_scc.R` for details
+.PHONY: scc-comparison
+scc-comparison:
+	Rscript extract_scc.R
 
 .PHONY: plots
 plots:
