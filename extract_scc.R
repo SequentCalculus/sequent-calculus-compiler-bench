@@ -1,0 +1,65 @@
+#!/usr/bin/env Rscript
+# Compare two `make bench-scc` runs ("old" and "new").
+#
+# Run from the benchmarks directory after moving the outputs of each run:
+#   results/raw             -> results/old         and  results/new
+#   target_scc/assembly/... -> target_scc/assembly/old  and  target_scc/assembly/new
+#
+# Writes results/scc_comparison.csv with the columns
+#   benchmark_name, code_size_old, code_size_new, mean_time_old, mean_time_new
+# code_size is the number of assembly instructions in <benchmark>.asm
+# (comments, blank lines, labels and directives are not counted);
+# mean_time is hyperfine's mean in seconds.
+
+results_old  <- "results/old"
+results_new  <- "results/new"
+assembly_old <- "target_scc/assembly/old"
+assembly_new <- "target_scc/assembly/new"
+output_file  <- "results/scc_comparison.csv"
+
+# Mean time of the scc command in every hyperfine csv of `dir`, keyed by benchmark name.
+read_mean_times <- function(dir) {
+  files <- list.files(dir, pattern = "\\.csv$", full.names = TRUE)
+  times <- vapply(files, function(file) {
+    runs <- read.csv(file, stringsAsFactors = FALSE)
+    scc  <- runs[grepl("_scc( |$)", runs$command), ]
+    if (nrow(scc) == 0) NA_real_ else scc$mean[1]
+  }, numeric(1))
+  names(times) <- sub("\\.csv$", "", basename(files))
+  times
+}
+
+# Instruction count of every .asm file below `dir`, keyed by benchmark name.
+read_code_sizes <- function(dir) {
+  files <- list.files(dir, pattern = "\\.asm$", full.names = TRUE, recursive = TRUE)
+  sizes <- vapply(files, function(file) {
+    code <- trimws(sub(";.*$", "", readLines(file, warn = FALSE)))
+    is_instruction <- code != "" &
+      !grepl(":$", code) &
+      !grepl("^(section|extern|global|default|bits)\\b", code)
+    sum(is_instruction)
+  }, numeric(1))
+  names(sizes) <- sub("\\.asm$", "", basename(files))
+  sizes
+}
+
+for (dir in c(results_old, results_new, assembly_old, assembly_new)) {
+  if (!dir.exists(dir)) stop("Directory not found: ", dir)
+}
+
+time_old <- read_mean_times(results_old)
+time_new <- read_mean_times(results_new)
+size_old <- read_code_sizes(assembly_old)
+size_new <- read_code_sizes(assembly_new)
+
+benchmarks <- sort(unique(c(names(time_old), names(time_new))))
+comparison <- data.frame(
+  benchmark_name = benchmarks,
+  code_size_old  = unname(size_old[benchmarks]),
+  code_size_new  = unname(size_new[benchmarks]),
+  mean_time_old  = unname(time_old[benchmarks]),
+  mean_time_new  = unname(time_new[benchmarks])
+)
+
+write.csv(comparison, output_file, row.names = FALSE, quote = FALSE)
+cat("Wrote", nrow(comparison), "benchmarks to", output_file, "\n")
