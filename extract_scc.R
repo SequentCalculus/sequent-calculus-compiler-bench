@@ -14,10 +14,12 @@
 # Also writes the same data as a Markdown table to results/scc_comparison.md,
 # with new/old ratios and their geometric means.
 
-results_old  <- "results/old"
-results_new  <- "results/new"
-assembly_old <- "target_scc/assembly/old"
-assembly_new <- "target_scc/assembly/new"
+old <- "old"
+new <- "new"
+results_old  <- paste("results/", old, sep = "")
+results_new  <- paste("results/", new, sep = "")
+assembly_old <- paste("target_scc/assembly/", old, sep = "")
+assembly_new <- paste("target_scc/assembly/", new, sep = "")
 output_file  <- "results/scc_comparison.csv"
 markdown_file <- "results/scc_comparison.md"
 
