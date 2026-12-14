@@ -31,10 +31,11 @@ else
 	ulimit -s $(stack_size) && cargo run -- -n $(name) $(non_scc_languages)
 endif
 
-# See `extract_scc.R` for details
-.PHONY: scc-comparison
-scc-comparison:
+# See `extract_scc.R` for expected directories
+.PHONY: compare-scc
+compare-scc:
 	Rscript extract_scc.R
+	cargo run -p report --bin compare_scc -- $(args)
 
 .PHONY: plots
 plots:
