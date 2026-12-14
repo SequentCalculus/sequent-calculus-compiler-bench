@@ -95,7 +95,7 @@ table_rows <- paste0(
   " |"
 )
 markdown <- c(
-  "# scc comparison: old vs. new",
+  "# SCC comparison: old vs. new",
   "",
   "| Benchmark | Instructions (old) | Instructions (new) | Size ratio | Mean time old (s) | Mean time new (s) | Time ratio |",
   "|---|--:|--:|--:|--:|--:|--:|",
