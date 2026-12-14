@@ -7,6 +7,10 @@ edition = "2024"
 name="report"
 path="src/main.rs"
 
+[[bin]]
+name="compare_scc"
+path="src/bin/compare_scc.rs"
+
 [dependencies]
 lib = {path="../lib"}
 plotters = {version="0.3.7"}
