@@ -23,6 +23,7 @@ endif
 
 non_scc_languages = --exclude-language rust,mlton,smlnj,ocaml,effekt,koka
 
+# See `extract_scc.R` for easy comparison of two scc versions 
 .PHONY: bench-scc
 bench-scc:
 ifeq ($(name),)
