@@ -20,12 +20,16 @@ output_file  <- "results/scc_comparison.csv"
 # Mean time of the scc command in every hyperfine csv of `dir`, keyed by benchmark name.
 read_mean_times <- function(dir) {
   files <- list.files(dir, pattern = "\\.csv$", full.names = TRUE)
-  times <- vapply(files, function(file) {
+  benchmarks <- sub("\\.csv$", "", basename(files))
+  times <- mapply(function(file, benchmark) {
     runs <- read.csv(file, stringsAsFactors = FALSE)
-    scc  <- runs[grepl("_scc( |$)", runs$command), ]
+    # The scc binary is named exactly like the benchmark; the binaries of the
+    # other languages carry a suffix such as Ack_rust.
+    binaries <- basename(sub(" .*$", "", runs$command))
+    scc <- runs[binaries == benchmark, ]
     if (nrow(scc) == 0) NA_real_ else scc$mean[1]
-  }, numeric(1))
-  names(times) <- sub("\\.csv$", "", basename(files))
+  }, files, benchmarks)
+  names(times) <- benchmarks
   times
 }
 
