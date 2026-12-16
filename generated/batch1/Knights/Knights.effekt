@@ -1,0 +1,126 @@
+import args
+
+record Pos(x: Int, y: Int)
+record Scored(d: Int, p: Pos)
+
+type Tour {
+  NoTour()
+  Found(t: List[Pos])
+}
+
+// the knight moves in a fixed order (used to break ties)
+def moves(): List[Pos] =
+  Cons(Pos(1, 2), Cons(Pos(2, 1), Cons(Pos(2, -1), Cons(Pos(1, -2),
+  Cons(Pos(-1, -2), Cons(Pos(-2, -1), Cons(Pos(-2, 1), Cons(Pos(-1, 2), Nil()))))))))
+
+def member(x: Int, y: Int, l: List[Pos]): Bool =
+  l match {
+    case Nil() => false
+    case Cons(Pos(px, py), ps) => if (px == x && py == y) { true } else { member(x, y, ps) }
+  }
+
+def on_board(n: Int, x: Int, y: Int): Bool =
+  not(x < 1 || y < 1 || n < x || n < y)
+
+// unvisited squares reachable from (x, y), in move order
+def candidates(n: Int, x: Int, y: Int, ms: List[Pos], visited: List[Pos]): List[Pos] =
+  ms match {
+    case Nil() => Nil()
+    case Cons(Pos(dx, dy), rest) =>
+      val qx = x + dx
+      val qy = y + dy
+      if (on_board(n, qx, qy) && not(member(qx, qy, visited))) {
+        Cons(Pos(qx, qy), candidates(n, x, y, rest, visited))
+      } else {
+        candidates(n, x, y, rest, visited)
+      }
+  }
+
+def length_list(l: List[Pos]): Int =
+  l match {
+    case Nil() => 0
+    case Cons(_, ps) => 1 + length_list(ps)
+  }
+
+// number of onward moves from q
+def degree(n: Int, q: Pos, visited: List[Pos]): Int =
+  q match {
+    case Pos(x, y) => length_list(candidates(n, x, y, moves(), visited))
+  }
+
+// stable insertion by degree
+def insert_scored(s: Scored, l: List[Scored]): List[Scored] =
+  l match {
+    case Nil() => Cons(s, Nil())
+    case Cons(h, t) =>
+      if (h.d <= s.d) { Cons(h, insert_scored(s, t)) } else { Cons(s, l) }
+  }
+
+def sort_loop(n: Int, cs: List[Pos], visited: List[Pos], acc: List[Scored]): List[Scored] =
+  cs match {
+    case Nil() => acc
+    case Cons(q, qs) => sort_loop(n, qs, visited, insert_scored(Scored(degree(n, q, visited), q), acc))
+  }
+
+// Warnsdorff ordering of the next squares
+def next_moves(n: Int, p: Pos, visited: List[Pos]): List[Scored] =
+  p match {
+    case Pos(x, y) => sort_loop(n, candidates(n, x, y, moves(), visited), visited, Nil())
+  }
+
+def try_moves(n: Int, l: List[Scored], visited: List[Pos], count: Int): Tour =
+  l match {
+    case Nil() => NoTour()
+    case Cons(Scored(_, q), rest) =>
+      dfs(n, q, Cons(q, visited), count + 1) match {
+        case NoTour() => try_moves(n, rest, visited, count)
+        case Found(t) => Found(t)
+      }
+  }
+
+// depth-first search with backtracking; visited is the path in reverse order
+def dfs(n: Int, p: Pos, visited: List[Pos], count: Int): Tour =
+  if (count == n * n) {
+    Found(visited)
+  } else {
+    try_moves(n, next_moves(n, p, visited), visited, count)
+  }
+
+def rev_loop(l: List[Pos], acc: List[Pos]): List[Pos] =
+  l match {
+    case Nil() => acc
+    case Cons(p, ps) => rev_loop(ps, Cons(p, acc))
+  }
+
+def checksum(n: Int, l: List[Pos], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(Pos(x, y), ps) => checksum(n, ps, mod((acc * 31) + ((x * n) + y), 1000000007))
+  }
+
+def knights(n: Int): Int = {
+  val start = Pos(1, 1)
+  dfs(n, start, Cons(start, Nil()), 1) match {
+    case NoTour() => 0
+    case Found(t) => checksum(n, rev_loop(t, Nil()), 0)
+  }
+}
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = knights(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

@@ -1,0 +1,58 @@
+import args
+
+type Nat {
+  Z()
+  S(n: Nat)
+}
+
+def plus(x: Nat, y: Nat): Nat =
+  x match {
+    case Z() => y
+    case S(xp) => S(plus(xp, y))
+  }
+
+def mul(x: Nat, y: Nat): Nat =
+  y match {
+    case Z() => Z()
+    case S(yp) => plus(mul(x, yp), x)
+  }
+
+def exp(x: Nat, y: Nat): Nat =
+  y match {
+    case Z() => S(Z())
+    case S(yp) => mul(x, exp(x, yp))
+  }
+
+def from_int(i: Int): Nat =
+  if (i < 1) {
+    Z()
+  } else {
+    S(from_int(i - 1))
+  }
+
+def to_int(n: Nat): Int =
+  n match {
+    case Z() => 0
+    case S(m) => 1 + to_int(m)
+  }
+
+def run(n: Int): Int = to_int(exp(from_int(3), from_int(n)))
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

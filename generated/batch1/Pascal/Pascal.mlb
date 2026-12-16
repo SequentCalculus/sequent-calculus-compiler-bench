@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Pascal_lib.sml
+in
+  Pascal_mlton.sml
+end

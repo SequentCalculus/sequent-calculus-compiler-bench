@@ -1,0 +1,205 @@
+import args
+
+type Formula {
+  Sym(s: Int)
+  Not(p: Formula)
+  Dis(p: Formula, q: Formula)
+  Con(p: Formula, q: Formula)
+  Imp(p: Formula, q: Formula)
+  Eqv(p: Formula, q: Formula)
+}
+
+record Clause(pos: List[Int], neg: List[Int])
+
+// eliminate connectives other than not, disjunction and conjunction
+def elim(f: Formula): Formula =
+  f match {
+    case Sym(s) => Sym(s)
+    case Not(p) => Not(elim(p))
+    case Dis(p, q) => Dis(elim(p), elim(q))
+    case Con(p, q) => Con(elim(p), elim(q))
+    case Imp(p, q) => Dis(Not(elim(p)), elim(q))
+    case Eqv(p, q) => Con(elim(Imp(p, q)), elim(Imp(q, p)))
+  }
+
+// shift negation to innermost positions
+def negin(f: Formula): Formula =
+  f match {
+    case Not(Not(p)) => negin(p)
+    case Not(Dis(p, q)) => Con(negin(Not(p)), negin(Not(q)))
+    case Not(Con(p, q)) => Dis(negin(Not(p)), negin(Not(q)))
+    case Dis(p, q) => Dis(negin(p), negin(q))
+    case Con(p, q) => Con(negin(p), negin(q))
+    case _ => f
+  }
+
+def conjunct(f: Formula): Bool =
+  f match {
+    case Con(p, q) => true
+    case _ => false
+  }
+
+// shift disjunction within conjunction
+def disin(f: Formula): Formula =
+  f match {
+    case Dis(p, Con(q, r)) => Con(disin(Dis(p, q)), disin(Dis(p, r)))
+    case Dis(Con(p, q), r) => Con(disin(Dis(p, r)), disin(Dis(q, r)))
+    case Dis(p, q) =>
+      val dp = disin(p)
+      val dq = disin(q)
+      if (conjunct(dp) || conjunct(dq)) {
+        disin(Dis(dp, dq))
+      } else {
+        Dis(dp, dq)
+      }
+    case Con(p, q) => Con(disin(p), disin(q))
+    case _ => f
+  }
+
+// split conjunctive proposition into a list of conjuncts
+def split_conj(f: Formula, a: List[Formula]): List[Formula] =
+  f match {
+    case Con(p, q) => split_conj(p, split_conj(q, a))
+    case _ => Cons(f, a)
+  }
+
+// insertion of an item into an ordered list
+def insert_lit(x: Int, l: List[Int]): List[Int] =
+  l match {
+    case Nil() => Cons(x, Nil())
+    case Cons(y, ys) =>
+      if (x < y) {
+        Cons(x, l)
+      } else if (y < x) {
+        Cons(y, insert_lit(x, ys))
+      } else {
+        l
+      }
+  }
+
+// separate positive and negative literals, eliminating duplicates
+def clause_loop(f: Formula, x: Clause): Clause =
+  (f, x) match {
+    case (Dis(p, q), _) => clause_loop(p, clause_loop(q, x))
+    case (Sym(s), Clause(c, a)) => Clause(insert_lit(s, c), a)
+    case (Not(Sym(s)), Clause(c, a)) => Clause(c, insert_lit(s, a))
+    case _ => x
+  }
+
+def clause(f: Formula): Clause =
+  clause_loop(f, Clause(Nil(), Nil()))
+
+def elem_lit(x: Int, l: List[Int]): Bool =
+  l match {
+    case Nil() => false
+    case Cons(y, ys) => if (x == y) { true } else { elem_lit(x, ys) }
+  }
+
+def any_elem(c: List[Int], a: List[Int]): Bool =
+  c match {
+    case Nil() => false
+    case Cons(x, xs) => if (elem_lit(x, a)) { true } else { any_elem(xs, a) }
+  }
+
+// remove clauses that are tautologies
+def tautclause(cl: Clause): Bool =
+  cl match {
+    case Clause(c, a) => any_elem(c, a)
+  }
+
+// lexicographic comparison of literal lists: -1, 0 or 1
+def compare_list(l1: List[Int], l2: List[Int]): Int =
+  (l1, l2) match {
+    case (Nil(), Nil()) => 0
+    case (Nil(), Cons(y, ys)) => -1
+    case (Cons(x, xs), Nil()) => 1
+    case (Cons(x, xs), Cons(y, ys)) =>
+      if (x < y) {
+        -1
+      } else if (y < x) {
+        1
+      } else {
+        compare_list(xs, ys)
+      }
+  }
+
+def compare_clause(cl1: Clause, cl2: Clause): Int =
+  (cl1, cl2) match {
+    case (Clause(c1, a1), Clause(c2, a2)) =>
+      val r = compare_list(c1, c2)
+      if (r == 0) { compare_list(a1, a2) } else { r }
+  }
+
+def insert_clause(x: Clause, l: List[Clause]): List[Clause] =
+  l match {
+    case Nil() => Cons(x, Nil())
+    case Cons(y, ys) =>
+      val r = compare_clause(x, y)
+      if (r < 0) {
+        Cons(x, l)
+      } else if (r > 0) {
+        Cons(y, insert_clause(x, ys))
+      } else {
+        l
+      }
+  }
+
+// form unique clausal axioms excluding tautologies
+def unicl(a: List[Formula]): List[Clause] =
+  a match {
+    case Nil() => Nil()
+    case Cons(p, ps) =>
+      val x = unicl(ps)
+      val cp = clause(p)
+      if (tautclause(cp)) { x } else { insert_clause(cp, x) }
+  }
+
+def clauses(f: Formula): List[Clause] =
+  unicl(split_conj(disin(negin(elim(f))), Nil()))
+
+def sum_list(l: List[Int]): Int =
+  l match {
+    case Nil() => 0
+    case Cons(x, xs) => x + sum_list(xs)
+  }
+
+// number of clauses plus the sum of all their literals
+def check(cs: List[Clause]): Int =
+  cs match {
+    case Nil() => 0
+    case Cons(Clause(c, a), rest) => 1 + sum_list(c) + sum_list(a) + check(rest)
+  }
+
+// (a = a = a) as parsed by NoFib's clausify: a = (a = a)
+def eqv3(v: Int): Formula =
+  Eqv(Sym(v), Eqv(Sym(v), Sym(v)))
+
+// (a = a = a) = (a = a = a) = (a = a = a)
+def formula(v: Int): Formula =
+  Eqv(eqv3(v), Eqv(eqv3(v), eqv3(v)))
+
+def loop(i: Int, acc: Int): Int =
+  if (i == 0) {
+    acc
+  } else {
+    loop(i - 1, acc + check(clauses(formula(i))))
+  }
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = loop(n, 0)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

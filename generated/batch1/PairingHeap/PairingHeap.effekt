@@ -1,0 +1,98 @@
+import args
+
+// Pairing heap (Okasaki, Purely Functional Data Structures, Section 5.5)
+
+type Heap {
+  E()
+  T(elem: Int, subs: List[Heap])
+}
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+def make_list(n: Int, x: Int): List[Int] =
+  if (n == 0) {
+    Nil()
+  } else {
+    val y = lcg(x)
+    Cons(y, make_list(n - 1, y))
+  }
+
+def find_min(h: Heap): Int =
+  h match {
+    case E() => -1
+    case T(x, _) => x
+  }
+
+def merge(h1: Heap, h2: Heap): Heap =
+  h1 match {
+    case E() => h2
+    case T(x, hs1) => h2 match {
+      case E() => h1
+      case T(y, hs2) =>
+        if (x <= y) {
+          T(x, Cons(h2, hs1))
+        } else {
+          T(y, Cons(h1, hs2))
+        }
+    }
+  }
+
+def insert(x: Int, h: Heap): Heap = merge(T(x, Nil()), h)
+
+def merge_pairs(hs: List[Heap]): Heap =
+  hs match {
+    case Nil() => E()
+    case Cons(h, Nil()) => h
+    case Cons(h1, Cons(h2, hs2)) => merge(merge(h1, h2), merge_pairs(hs2))
+  }
+
+def delete_min(h: Heap): Heap =
+  h match {
+    case E() => E()
+    case T(_, hs) => merge_pairs(hs)
+  }
+
+def build(l: List[Int], h: Heap): Heap =
+  l match {
+    case Nil() => h
+    case Cons(x, xs) => build(xs, insert(x, h))
+  }
+
+// repeatedly remove the minimum, producing the sorted list
+def drain(h: Heap): List[Int] =
+  h match {
+    case E() => Nil()
+    case T(_, _) => Cons(find_min(h), drain(delete_min(h)))
+  }
+
+def heap_sort(l: List[Int]): List[Int] = drain(build(l, E()))
+
+def checksum(l: List[Int], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => checksum(xs, mod((acc * 31) + x, 1000000007))
+  }
+
+def run(n: Int): Int = {
+  val l = make_list(n, 42)
+  checksum(heap_sort(l), 0)
+}
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

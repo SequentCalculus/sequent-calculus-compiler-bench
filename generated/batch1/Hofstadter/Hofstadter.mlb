@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Hofstadter_lib.sml
+in
+  Hofstadter_mlton.sml
+end

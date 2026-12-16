@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Hanoi_lib.sml
+in
+  Hanoi_mlton.sml
+end

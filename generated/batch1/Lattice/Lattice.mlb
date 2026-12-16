@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Lattice_lib.sml
+in
+  Lattice_mlton.sml
+end

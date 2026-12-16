@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  LeftistHeap_lib.sml
+in
+  LeftistHeap_mlton.sml
+end

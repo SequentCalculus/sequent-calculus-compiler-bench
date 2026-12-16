@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  McCarthy91_lib.sml
+in
+  McCarthy91_mlton.sml
+end

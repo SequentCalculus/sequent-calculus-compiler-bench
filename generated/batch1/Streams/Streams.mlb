@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Streams_lib.sml
+in
+  Streams_mlton.sml
+end

@@ -1,0 +1,38 @@
+import args
+
+effect prime(e: Int): Bool
+
+// Each prime i found installs a new handler that rejects the multiples of i and forwards
+// everything else to the enclosing handler.
+def primes(i: Int, n: Int, a: Int): Int / prime =
+  if (i > n) {
+    a
+  } else if (do prime(i)) {
+    try { primes(i + 1, n, a + i) } with prime { e =>
+      if (mod(e, i) == 0) { resume(false) } else { resume(do prime(e)) }
+    }
+  } else {
+    primes(i + 1, n, a)
+  }
+
+def run(n: Int): Int =
+  try { primes(2, n, 0) } with prime { e => resume(true) }
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

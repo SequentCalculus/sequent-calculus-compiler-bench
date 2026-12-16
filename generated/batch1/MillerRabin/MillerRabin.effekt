@@ -1,0 +1,82 @@
+import args
+
+// Deterministic Miller-Rabin with the bases 2, 3, 5, 7 (correct below 3215031751).
+// Counts the primes in [1000000000 - n, 1000000000). All moduli stay below 2^30,
+// so every product in powmod and squarings stays below 2^60.
+def powmod(b: Int, e: Int, m: Int): Int =
+  if (e == 0) {
+    1
+  } else {
+    val h = powmod(mod(b * b, m), e / 2, m)
+    if (mod(e, 2) == 1) { mod(b * h, m) } else { h }
+  }
+
+def odd_part(d: Int): Int =
+  if (mod(d, 2) == 0) { odd_part(d / 2) } else { d }
+
+def two_exponent(d: Int): Int =
+  if (mod(d, 2) == 0) { 1 + two_exponent(d / 2) } else { 0 }
+
+// x != n - 1; square up to s more times looking for n - 1
+def squarings(x: Int, s: Int, n: Int): Bool =
+  if (s == 0) {
+    false
+  } else {
+    val y = mod(x * x, n)
+    if (y == n - 1) { true } else { squarings(y, s - 1, n) }
+  }
+
+// n - 1 = d * 2^s with d odd
+def witness_ok(a: Int, d: Int, s: Int, n: Int): Bool = {
+  val b = mod(a, n)
+  if (b == 0) {
+    true
+  } else {
+    val x = powmod(b, d, n)
+    if (x == 1 || x == n - 1) { true } else { squarings(x, s - 1, n) }
+  }
+}
+
+def is_prime(n: Int): Bool =
+  if (n < 2) {
+    false
+  } else if (n < 4) {
+    true
+  } else if (mod(n, 2) == 0) {
+    false
+  } else {
+    val d = odd_part(n - 1)
+    val s = two_exponent(n - 1)
+    witness_ok(2, d, s, n) && witness_ok(3, d, s, n) && witness_ok(5, d, s, n) && witness_ok(7, d, s, n)
+  }
+
+def count_loop(i: Int, hi: Int, acc: Int): Int =
+  if (i < hi) {
+    count_loop(i + 1, hi, if (is_prime(i)) { acc + 1 } else { acc })
+  } else {
+    acc
+  }
+
+def run(n: Int): Int = {
+  val hi = 1000000000
+  count_loop(hi - n, hi, 0)
+}
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

@@ -1,0 +1,119 @@
+import args
+
+// All-pairs shortest paths on an n-node graph stored as a list of rows.
+// The pairs (i, j) in row-major order consume the successive LCG states
+// x_1, x_2, ... (x_0 = 42); with r = x / 65536 the weight of (i, j) is
+//   0 if i == j, else ((r / 10) % 100) + 1 if r % 10 < 3, else INF (no edge).
+// Step k rebuilds the whole matrix as d[i][j] = min(d[i][j], d[i][k] + d[k][j]).
+// The result is the sum of all finite distances modulo 1000000007.
+def inf(): Int = 1000000000
+
+def lcg(x: Int): Int =
+  mod((x * 1103515245) + 12345, 2147483648)
+
+def skip(k: Int, x: Int): Int =
+  if (k == 0) { x } else { skip(k - 1, lcg(x)) }
+
+def weight(i: Int, j: Int, r: Int): Int =
+  if (i == j) {
+    0
+  } else if (mod(r, 10) < 3) {
+    mod(r / 10, 100) + 1
+  } else {
+    inf()
+  }
+
+def make_row(i: Int, j: Int, n: Int, x: Int): List[Int] =
+  if (j < n) {
+    val y = lcg(x)
+    Cons(weight(i, j, y / 65536), make_row(i, j + 1, n, y))
+  } else {
+    Nil()
+  }
+
+def make_rows(i: Int, n: Int, x: Int): List[List[Int]] =
+  if (i < n) {
+    Cons(make_row(i, 0, n, x), make_rows(i + 1, n, skip(n, x)))
+  } else {
+    Nil()
+  }
+
+def min(a: Int, b: Int): Int =
+  if (a < b) { a } else { b }
+
+def nth(l: List[Int], k: Int): Int =
+  l match {
+    case Nil() => -1
+    case Cons(x, xs) => if (k == 0) { x } else { nth(xs, k - 1) }
+  }
+
+def nth_row(m: List[List[Int]], k: Int): List[Int] =
+  m match {
+    case Nil() => Nil()
+    case Cons(row, rows) => if (k == 0) { row } else { nth_row(rows, k - 1) }
+  }
+
+// zip row i with row k
+def relax_row(row: List[Int], dik: Int, rowk: List[Int]): List[Int] =
+  row match {
+    case Nil() => Nil()
+    case Cons(dij, rest) => rowk match {
+      case Nil() => Nil()
+      case Cons(dkj, rowk2) => Cons(min(dij, dik + dkj), relax_row(rest, dik, rowk2))
+    }
+  }
+
+// map over the rows; d[i][k] is column k of row i
+def relax_rows(m: List[List[Int]], rowk: List[Int], k: Int): List[List[Int]] =
+  m match {
+    case Nil() => Nil()
+    case Cons(row, rows) => Cons(relax_row(row, nth(row, k), rowk), relax_rows(rows, rowk, k))
+  }
+
+def fw_loop(k: Int, n: Int, m: List[List[Int]]): List[List[Int]] =
+  if (k < n) {
+    fw_loop(k + 1, n, relax_rows(m, nth_row(m, k), k))
+  } else {
+    m
+  }
+
+def sum_row(row: List[Int], acc: Int): Int =
+  row match {
+    case Nil() => acc
+    case Cons(d, rest) =>
+      if (d < inf()) {
+        sum_row(rest, mod(acc + d, 1000000007))
+      } else {
+        sum_row(rest, acc)
+      }
+  }
+
+def sum_rows(m: List[List[Int]], acc: Int): Int =
+  m match {
+    case Nil() => acc
+    case Cons(row, rows) => sum_rows(rows, sum_row(row, acc))
+  }
+
+def run(n: Int): Int = {
+  val m = make_rows(0, n, 42)
+  sum_rows(fw_loop(0, n, m), 0)
+}
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

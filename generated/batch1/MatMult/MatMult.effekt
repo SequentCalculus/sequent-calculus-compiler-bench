@@ -1,0 +1,108 @@
+import args
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+def make_row(i: Int, j: Int, n: Int): List[Int] =
+  if (j == n) {
+    Nil()
+  } else {
+    Cons(mod(lcg((i * n) + j), 100), make_row(i, j + 1, n))
+  }
+
+def make_matrix(i: Int, n: Int): List[List[Int]] =
+  if (i == n) {
+    Nil()
+  } else {
+    Cons(make_row(i, 0, n), make_matrix(i + 1, n))
+  }
+
+def heads(m: List[List[Int]]): List[Int] =
+  m match {
+    case Nil() => Nil()
+    case Cons(row, rows) =>
+      row match {
+        case Nil() => heads(rows)
+        case Cons(x, xs) => Cons(x, heads(rows))
+      }
+  }
+
+def tails(m: List[List[Int]]): List[List[Int]] =
+  m match {
+    case Nil() => Nil()
+    case Cons(row, rows) =>
+      row match {
+        case Nil() => tails(rows)
+        case Cons(x, xs) => Cons(xs, tails(rows))
+      }
+  }
+
+def transpose(m: List[List[Int]]): List[List[Int]] =
+  m match {
+    case Nil() => Nil()
+    case Cons(row, rows) =>
+      row match {
+        case Nil() => Nil()
+        case Cons(x, xs) => Cons(heads(m), transpose(tails(m)))
+      }
+  }
+
+def dot(xs: List[Int], ys: List[Int], acc: Int): Int =
+  xs match {
+    case Nil() => acc
+    case Cons(x, xs2) =>
+      ys match {
+        case Nil() => acc
+        case Cons(y, ys2) => dot(xs2, ys2, acc + (x * y))
+      }
+  }
+
+def mult_row(row: List[Int], cols: List[List[Int]]): List[Int] =
+  cols match {
+    case Nil() => Nil()
+    case Cons(col, cols2) => Cons(dot(row, col, 0), mult_row(row, cols2))
+  }
+
+def mult_rows(rows: List[List[Int]], cols: List[List[Int]]): List[List[Int]] =
+  rows match {
+    case Nil() => Nil()
+    case Cons(row, rows2) => Cons(mult_row(row, cols), mult_rows(rows2, cols))
+  }
+
+def mult(a: List[List[Int]], b: List[List[Int]]): List[List[Int]] =
+  mult_rows(a, transpose(b))
+
+def sum_row(row: List[Int], acc: Int): Int =
+  row match {
+    case Nil() => acc
+    case Cons(x, xs) => sum_row(xs, mod(acc + x, 1000000007))
+  }
+
+def sum_matrix(m: List[List[Int]], acc: Int): Int =
+  m match {
+    case Nil() => acc
+    case Cons(row, rows) => sum_matrix(rows, sum_row(row, acc))
+  }
+
+def run(n: Int): Int = {
+  val a = make_matrix(0, n)
+  sum_matrix(mult(a, a), 0)
+}
+
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

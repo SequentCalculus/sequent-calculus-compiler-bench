@@ -1,0 +1,5 @@
+args = ["1", "300"]
+test_args = ["1", "50"]
+expected = "1169"
+runs = 10
+suite = "NoFib"

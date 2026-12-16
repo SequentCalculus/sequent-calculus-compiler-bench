@@ -1,0 +1,78 @@
+import args
+
+// Failure continuation: resumes the search with the number of solutions found so far.
+type FailK = Int => Int at {}
+// Success continuation: receives a complete placement, the count and the failure
+// continuation to backtrack with.
+type SuccK = (List[Int], Int, FailK) => Int at {}
+
+// The queen in row `row` is safe from the queens qs placed in the previous columns,
+// the first of which is `dist` columns away.
+def safe(row: Int, dist: Int, qs: List[Int]): Bool =
+  qs match {
+    case Nil() => true
+    case Cons(q, rest) =>
+      if (q == row) {
+        false
+      } else if (q == row + dist) {
+        false
+      } else if (q == row - dist) {
+        false
+      } else {
+        safe(row, dist + 1, rest)
+      }
+  }
+
+// Place queens in columns col..n-1.
+def place(col: Int, n: Int, qs: List[Int], c: Int, sk: SuccK, fk: FailK): Int =
+  if (col == n) {
+    sk(qs, c, fk)
+  } else {
+    try_rows(1, col, n, qs, c, sk, fk)
+  }
+
+// Try rows row..n for column col; the failure continuation of each attempt tries the next row.
+def try_rows(row: Int, col: Int, n: Int, qs: List[Int], c: Int, sk: SuccK, fk: FailK): Int =
+  if (n < row) {
+    fk(c)
+  } else {
+    val fk2: FailK = box { (c2: Int) => try_rows(row + 1, col, n, qs, c2, sk, fk) }
+    if (safe(row, 1, qs)) {
+      place(col + 1, n, Cons(row, qs), c, sk, fk2)
+    } else {
+      fk2(c)
+    }
+  }
+
+// Adds the number of n-queens solutions to c.
+def queens(n: Int, c: Int): Int =
+  place(0, n, Nil(), c,
+    box { (qs: List[Int], c2: Int, fk: FailK) => fk(c2 + 1) },
+    box { (c2: Int) => c2 })
+
+def loop(i: Int, n: Int, acc: Int): Int =
+  if (i == 0) {
+    acc
+  } else {
+    loop(i - 1, n, queens(n, acc))
+  }
+
+def main_loop(iters: Int, n: Int, m: Int): Unit = {
+  val res = loop(m, n, 0)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n, m)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Cons(m_str, Nil()))) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      val m = string::toInt(m_str)
+      main_loop(iters, n, m)
+    case _ => panic("Expected Arguments \"iters\", \"n\", \"m\"")
+  }

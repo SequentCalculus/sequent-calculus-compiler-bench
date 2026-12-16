@@ -1,0 +1,117 @@
+import args
+
+// Splay heap (Okasaki, Purely Functional Data Structures, Section 5.4)
+
+type Heap {
+  E()
+  T(left: Heap, elem: Int, right: Heap)
+}
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+def make_list(n: Int, x: Int): List[Int] =
+  if (n == 0) {
+    Nil()
+  } else {
+    val y = lcg(x)
+    Cons(y, make_list(n - 1, y))
+  }
+
+def partition(pivot: Int, t: Heap): (Heap, Heap) =
+  t match {
+    case E() => (E(), E())
+    case T(a, x, b) =>
+      if (x <= pivot) {
+        b match {
+          case E() => (t, E())
+          case T(b1, y, b2) =>
+            if (y <= pivot) {
+              partition(pivot, b2) match {
+                case (small, big) => (T(T(a, x, b1), y, small), big)
+              }
+            } else {
+              partition(pivot, b1) match {
+                case (small, big) => (T(a, x, small), T(big, y, b2))
+              }
+            }
+        }
+      } else {
+        a match {
+          case E() => (E(), t)
+          case T(a1, y, a2) =>
+            if (y <= pivot) {
+              partition(pivot, a2) match {
+                case (small, big) => (T(a1, y, small), T(big, x, b))
+              }
+            } else {
+              partition(pivot, a1) match {
+                case (small, big) => (small, T(big, y, T(a2, x, b)))
+              }
+            }
+        }
+      }
+  }
+
+def insert(x: Int, t: Heap): Heap =
+  partition(x, t) match {
+    case (a, b) => T(a, x, b)
+  }
+
+def find_min(t: Heap): Int =
+  t match {
+    case E() => -1
+    case T(E(), x, _) => x
+    case T(a, _, _) => find_min(a)
+  }
+
+def delete_min(t: Heap): Heap =
+  t match {
+    case E() => E()
+    case T(E(), _, c) => c
+    case T(T(E(), _, b), y, c) => T(b, y, c)
+    case T(T(a, x, b), y, c) => T(delete_min(a), x, T(b, y, c))
+  }
+
+def build(l: List[Int], h: Heap): Heap =
+  l match {
+    case Nil() => h
+    case Cons(x, xs) => build(xs, insert(x, h))
+  }
+
+// repeatedly remove the minimum, producing the sorted list
+def drain(h: Heap): List[Int] =
+  h match {
+    case E() => Nil()
+    case T(_, _, _) => Cons(find_min(h), drain(delete_min(h)))
+  }
+
+def heap_sort(l: List[Int]): List[Int] = drain(build(l, E()))
+
+def checksum(l: List[Int], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => checksum(xs, mod((acc * 31) + x, 1000000007))
+  }
+
+def run(n: Int): Int = {
+  val l = make_list(n, 42)
+  checksum(heap_sort(l), 0)
+}
+def main_loop(iters: Int, n: Int): Unit = {
+  val res = run(n)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, n)
+    case _ => panic("Expected Arguments \"iters\", \"n\"")
+  }

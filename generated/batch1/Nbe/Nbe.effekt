@@ -1,0 +1,112 @@
+import args
+
+// Untyped lambda terms with de Bruijn indices.
+type Term {
+  Var(i: Int)
+  Lam(body: Term)
+  App(fun: Term, arg: Term)
+}
+
+// Semantic values: functions are represented by meta-level functions, stuck terms by
+// neutral values whose variables are de Bruijn levels.
+type Value {
+  VLam(f: Value => Value at {})
+  VNeutral(n: Neutral)
+}
+
+type Neutral {
+  NVar(level: Int)
+  NApp(n: Neutral, v: Value)
+}
+
+def nth(env: List[Value], i: Int): Value =
+  env match {
+    case Nil() => VNeutral(NVar(-1))
+    case Cons(v, vs) =>
+      if (i == 0) { v } else { nth(vs, i - 1) }
+  }
+
+def eval(t: Term, env: List[Value]): Value =
+  t match {
+    case Var(i) => nth(env, i)
+    case Lam(body) => VLam(box { (v: Value) => eval(body, Cons(v, env)) })
+    case App(f, a) => do_app(eval(f, env), eval(a, env))
+  }
+
+def do_app(f: Value, a: Value): Value =
+  f match {
+    case VLam(g) => g(a)
+    case VNeutral(n) => VNeutral(NApp(n, a))
+  }
+
+// Read a value back to a term in normal form under `depth` binders.
+def readback(depth: Int, v: Value): Term =
+  v match {
+    case VLam(g) => Lam(readback(depth + 1, g(VNeutral(NVar(depth)))))
+    case VNeutral(n) => readback_neutral(depth, n)
+  }
+
+def readback_neutral(depth: Int, n: Neutral): Term =
+  n match {
+    case NVar(level) => Var((depth - level) - 1)
+    case NApp(n2, v) => App(readback_neutral(depth, n2), readback(depth, v))
+  }
+
+def normalize(t: Term): Term = readback(0, eval(t, Nil()))
+
+// f (f (... (f x))) with k applications, where f = Var(1) and x = Var(0).
+def church_body(k: Int): Term =
+  if (k == 0) { Var(0) } else { App(Var(1), church_body(k - 1)) }
+
+// The Church numeral \f. \x. f^k x.
+def church(k: Int): Term = Lam(Lam(church_body(k)))
+
+// add = \m. \n. \f. \x. m f (n f x)
+def add(): Term =
+  Lam(Lam(Lam(Lam(App(App(Var(3), Var(1)), App(App(Var(2), Var(1)), Var(0)))))))
+
+// mul = \m. \n. \f. m (n f)
+def mul(): Term =
+  Lam(Lam(Lam(App(Var(2), App(Var(1), Var(0))))))
+
+// Number of applications in a term; for a Church numeral in normal form this is its value.
+def count_apps(t: Term): Int =
+  t match {
+    case Var(i) => 0
+    case Lam(body) => count_apps(body)
+    case App(f, a) => 1 + count_apps(f) + count_apps(a)
+  }
+
+// Normalizes add (mul m n) m, which yields the numeral m * n + m.
+def compute(m: Int, n: Int): Int = {
+  val cm = church(m)
+  val cn = church(n)
+  count_apps(normalize(App(App(add(), App(App(mul(), cm), cn)), cm)))
+}
+
+def loop(i: Int, n: Int, acc: Int): Int =
+  if (i == 0) {
+    acc
+  } else {
+    loop(i - 1, n, acc + compute(i, n))
+  }
+
+def main_loop(iters: Int, k: Int, n: Int): Unit = {
+  val res = loop(k, n, 0)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, k, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(k_str, Cons(n_str, Nil()))) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val k = string::toInt(k_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, k, n)
+    case _ => panic("Expected Arguments \"iters\", \"k\", \"n\"")
+  }

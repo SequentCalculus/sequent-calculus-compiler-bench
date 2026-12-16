@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  StateMonad_lib.sml
+in
+  StateMonad_mlton.sml
+end

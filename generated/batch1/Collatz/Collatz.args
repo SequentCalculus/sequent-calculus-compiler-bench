@@ -1,0 +1,5 @@
+args = ["1", "500000"]
+test_args = ["1", "100"]
+expected = "97119"
+runs = 10
+suite = "Folklore to Fact"

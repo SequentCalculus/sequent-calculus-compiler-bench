@@ -1,0 +1,51 @@
+import args
+
+def coins(): List[(Int, Int)] =
+  Cons((250, 55),
+    Cons((100, 88),
+      Cons((25, 88),
+        Cons((10, 99),
+          Cons((5, 122),
+            Cons((1, 177), Nil()))))))
+
+def pay(v: Int, cs: List[(Int, Int)]): Int =
+  if (v == 0) {
+    1
+  } else {
+    cs match {
+      case Nil() => 0
+      case Cons((c, q), rest) =>
+        if (v < c) {
+          pay(v, rest)
+        } else {
+          val left =
+            if (q == 1) {
+              pay(v - c, rest)
+            } else {
+              pay(v - c, Cons((c, q - 1), rest))
+            }
+          left + pay(v, rest)
+        }
+    }
+  }
+
+def run(v: Int): Int = pay(v, coins())
+
+def main_loop(iters: Int, v: Int): Unit = {
+  val res = run(v)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, v)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(v_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val v = string::toInt(v_str)
+      main_loop(iters, v)
+    case _ => panic("Expected Arguments \"iters\", \"v\"")
+  }

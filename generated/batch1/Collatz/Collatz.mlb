@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Collatz_lib.sml
+in
+  Collatz_mlton.sml
+end

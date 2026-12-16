@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Dpll_lib.sml
+in
+  Dpll_mlton.sml
+end

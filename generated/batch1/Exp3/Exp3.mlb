@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Exp3_lib.sml
+in
+  Exp3_mlton.sml
+end

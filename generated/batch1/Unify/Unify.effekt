@@ -1,0 +1,205 @@
+import args
+
+// First-order Robinson unification with occurs check, see Unify.sc
+
+type Term {
+  V(x: Int)
+  F(f: Int, args: List[Term])
+}
+
+def num_vars(): Int = 6
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+def gen_term(d: Int, off: Int, s: Int): (Term, Int) = {
+  val s1 = lcg(s)
+  val h = s1 / 65536
+  if (d == 0 || mod(h, 4) == 0) {
+    gen_leaf(off, h, s1)
+  } else {
+    val (ts, s2) = gen_args(1 + mod(h / 4, 3), d - 1, off, s1)
+    (F(mod(h / 12, 4), ts), s2)
+  }
+}
+
+def gen_leaf(off: Int, h: Int, s: Int): (Term, Int) =
+  if (mod(h / 4, 2) == 0) {
+    (V(off + mod(h / 8, num_vars())), s)
+  } else {
+    (F(4 + mod(h / 8, 3), Nil()), s)
+  }
+
+def gen_args(n: Int, d: Int, off: Int, s: Int): (List[Term], Int) =
+  if (n == 0) {
+    (Nil(), s)
+  } else {
+    val (t, s1) = gen_term(d, off, s)
+    val (ts, s2) = gen_args(n - 1, d, off, s1)
+    (Cons(t, ts), s2)
+  }
+
+def gen_subst(v: Int, s: Int): (List[(Int, Term)], Int) =
+  if (v == num_vars()) {
+    (Nil(), s)
+  } else {
+    val s1 = lcg(s)
+    val h = s1 / 65536
+    if (mod(h, 3) == 0) {
+      gen_subst(v + 1, s1)
+    } else {
+      val (t, s2) = gen_term(2, num_vars(), s1)
+      val (rest, s3) = gen_subst(v + 1, s2)
+      (Cons((v, t), rest), s3)
+    }
+  }
+
+def apply_subst(s: List[(Int, Term)], t: Term): Term =
+  t match {
+    case V(x) => lookup_apply(s, x, t)
+    case F(f, args) => F(f, apply_list(s, args))
+  }
+
+def lookup_apply(s: List[(Int, Term)], x: Int, t: Term): Term =
+  s match {
+    case Nil() => t
+    case Cons((y, u), rest) => if (x == y) { u } else { lookup_apply(rest, x, t) }
+  }
+
+def apply_list(s: List[(Int, Term)], ts: List[Term]): List[Term] =
+  ts match {
+    case Nil() => Nil()
+    case Cons(t, rest) => Cons(apply_subst(s, t), apply_list(s, rest))
+  }
+
+def walk(s: List[(Int, Term)], t: Term): Term =
+  t match {
+    case V(x) => walk_var(s, s, x, t)
+    case F(f, args) => t
+  }
+
+def walk_var(s: List[(Int, Term)], cur: List[(Int, Term)], x: Int, t: Term): Term =
+  cur match {
+    case Nil() => t
+    case Cons((y, u), rest) => if (x == y) { walk(s, u) } else { walk_var(s, rest, x, t) }
+  }
+
+def occurs(s: List[(Int, Term)], x: Int, t: Term): Bool =
+  walk(s, t) match {
+    case V(y) => x == y
+    case F(f, args) => occurs_list(s, x, args)
+  }
+
+def occurs_list(s: List[(Int, Term)], x: Int, ts: List[Term]): Bool =
+  ts match {
+    case Nil() => false
+    case Cons(t, rest) => if (occurs(s, x, t)) { true } else { occurs_list(s, x, rest) }
+  }
+
+def bind_var(s: List[(Int, Term)], x: Int, t: Term): Option[List[(Int, Term)]] =
+  if (occurs(s, x, t)) { None() } else { Some(Cons((x, t), s)) }
+
+def unify(s: List[(Int, Term)], a: Term, b: Term): Option[List[(Int, Term)]] = {
+  val wa = walk(s, a)
+  val wb = walk(s, b)
+  wa match {
+    case V(x) => wb match {
+      case V(y) => if (x == y) { Some(s) } else { Some(Cons((x, wb), s)) }
+      case F(g, bs) => bind_var(s, x, wb)
+    }
+    case F(f, as) => wb match {
+      case V(y) => bind_var(s, y, wa)
+      case F(g, bs) => if (f == g) { unify_list(s, as, bs) } else { None() }
+    }
+  }
+}
+
+def unify_list(s: List[(Int, Term)], as: List[Term], bs: List[Term]): Option[List[(Int, Term)]] =
+  as match {
+    case Nil() => bs match {
+      case Nil() => Some(s)
+      case Cons(b, brest) => None()
+    }
+    case Cons(a, arest) => bs match {
+      case Nil() => None()
+      case Cons(b, brest) => unify(s, a, b) match {
+        case None() => None()
+        case Some(s1) => unify_list(s1, arest, brest)
+      }
+    }
+  }
+
+def resolve(s: List[(Int, Term)], t: Term): Term =
+  walk(s, t) match {
+    case V(x) => V(x)
+    case F(f, args) => F(f, resolve_list(s, args))
+  }
+
+def resolve_list(s: List[(Int, Term)], ts: List[Term]): List[Term] =
+  ts match {
+    case Nil() => Nil()
+    case Cons(t, rest) => Cons(resolve(s, t), resolve_list(s, rest))
+  }
+
+def size(t: Term): Int =
+  t match {
+    case V(x) => 1
+    case F(f, args) => 1 + size_list(args)
+  }
+
+def size_list(ts: List[Term]): Int =
+  ts match {
+    case Nil() => 0
+    case Cons(t, rest) => size(t) + size_list(rest)
+  }
+
+def make_pair(k: Int, d: Int, s: Int): (Term, Term, Int) = {
+  val (t1, s1) = gen_term(d, 0, s)
+  if (mod(k, 4) == 3) {
+    val (t2, s2) = gen_term(d, 0, s1)
+    (t1, t2, s2)
+  } else {
+    val (sigma, s2) = gen_subst(0, s1)
+    if (mod(k, 4) == 0) {
+      (t1, apply_subst(sigma, t1), s2)
+    } else if (mod(k, 4) == 1) {
+      (apply_subst(sigma, t1), t1, s2)
+    } else {
+      val c = mod(k, num_vars())
+      val cyclic = Cons((c, F(0, Cons(V(c), Nil()))), sigma)
+      (t1, apply_subst(cyclic, t1), s2)
+    }
+  }
+}
+
+def run_loop(k: Int, m: Int, d: Int, s: Int, succ: Int, total: Int): Int =
+  if (k == m) {
+    (succ * 1000) + mod(total, 1000)
+  } else {
+    val (a, b, s1) = make_pair(k, d, s)
+    unify(Nil(), a, b) match {
+      case None() => run_loop(k + 1, m, d, s1, succ, total)
+      case Some(mgu) => run_loop(k + 1, m, d, s1, succ + 1, mod(total + size(resolve(mgu, a)), 1000000007))
+    }
+  }
+
+def run(m: Int, d: Int): Int = run_loop(0, m, d, 42, 0, 0)
+
+def main_loop(iters: Int, m: Int, d: Int): Unit = {
+  val res = run(m, d)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, m, d)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(m_str, Cons(d_str, Nil()))) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val m = string::toInt(m_str)
+      val d = string::toInt(d_str)
+      main_loop(iters, m, d)
+    case _ => panic("Expected Arguments \"iters\", \"m\", \"d\"")
+  }

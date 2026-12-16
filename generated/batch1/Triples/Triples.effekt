@@ -1,0 +1,58 @@
+import args
+
+effect flip(): Bool
+effect fail(): Nothing
+
+// Nondeterministically choose a number from n down to 1.
+def choice(n: Int): Int / { flip, fail } =
+  if (n < 1) {
+    do fail()
+  } else if (do flip()) {
+    n
+  } else {
+    choice(n - 1)
+  }
+
+def hash(i: Int, j: Int, k: Int): Int =
+  mod((53 * i) + (2809 * j) + (148877 * k), 1000000007)
+
+def triple(n: Int, s: Int): Int / { flip, fail } = {
+  val i = choice(n)
+  val j = choice(i - 1)
+  val k = choice(j - 1)
+  if (i + j + k == s) {
+    hash(i, j, k)
+  } else {
+    do fail()
+  }
+}
+
+// The results of all successful branches are summed modulo 1000000007.
+def run(n: Int, s: Int): Int =
+  try {
+    triple(n, s)
+  } with flip { () =>
+    mod(resume(true) + resume(false), 1000000007)
+  } with fail { () =>
+    0
+  }
+
+def main_loop(iters: Int, n: Int, s: Int): Unit = {
+  val res = run(n, s)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, n, s)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(n_str, Cons(s_str, Nil()))) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val n = string::toInt(n_str)
+      val s = string::toInt(s_str)
+      main_loop(iters, n, s)
+    case _ => panic("Expected Arguments \"iters\", \"n\", \"s\"")
+  }

@@ -1,0 +1,4 @@
+Group is
+  $/basis.cm
+  Fannkuch_lib.sml
+  Fannkuch_nj.sml

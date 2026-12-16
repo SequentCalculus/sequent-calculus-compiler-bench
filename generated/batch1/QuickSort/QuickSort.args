@@ -1,0 +1,6 @@
+args = ["1", "300000"]
+test_args = ["1", "10"]
+expected = "323370260"
+runs = 10
+suite = "Folklore to Fact"
+heap_size = 64

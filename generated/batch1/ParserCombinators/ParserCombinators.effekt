@@ -1,0 +1,178 @@
+import args
+
+type Token {
+  Num(v: Int)
+  Plus()
+  Times()
+  LParen()
+  RParen()
+}
+
+type ParseResult {
+  Fail()
+  Ok(v: Int, rest: List[Token])
+}
+
+type Parser = List[Token] => ParseResult at {}
+type Fun = Int => Int at {}
+type Fun2 = (Int, Int) => Int at {}
+
+def modulus(): Int = 1000000007
+
+def lcg(x: Int): Int = ((x * 1103515245) + 12345).mod(2147483648)
+
+// Generate a random expression tree with n leaves from seed s and serialize it
+// (right to left) onto the token list acc. The operands of `*` are parenthesized
+// unless they are numbers.
+def gen(n: Int, s: Int, acc: List[Token]): List[Token] =
+  if (n == 1) {
+    Cons(Num((s / 65536).mod(1000)), acc)
+  } else {
+    val k = 1 + (s / 16).mod(n - 1)
+    if ((s / 65536).mod(2) == 0) {
+      gen(k, lcg(s), Cons(Plus(), gen(n - k, lcg(s + 1), acc)))
+    } else {
+      gen_paren(k, lcg(s), Cons(Times(), gen_paren(n - k, lcg(s + 1), acc)))
+    }
+  }
+
+def gen_paren(n: Int, s: Int, acc: List[Token]): List[Token] =
+  if (n == 1) {
+    gen(n, s, acc)
+  } else {
+    Cons(LParen(), gen(n, s, Cons(RParen(), acc)))
+  }
+
+def token_code(t: Token): Int =
+  t match {
+    case Num(v) => 0
+    case Plus() => 1
+    case Times() => 2
+    case LParen() => 3
+    case RParen() => 4
+  }
+
+// Primitive parsers
+
+def number(): Parser = box { (ts: List[Token]) =>
+  ts match {
+    case Nil() => Fail()
+    case Cons(t, rest) =>
+      t match {
+        case Num(v) => Ok(v, rest)
+        case Plus() => Fail()
+        case Times() => Fail()
+        case LParen() => Fail()
+        case RParen() => Fail()
+      }
+  }
+}
+
+def symbol(code: Int): Parser = box { (ts: List[Token]) =>
+  ts match {
+    case Nil() => Fail()
+    case Cons(t, rest) =>
+      if (token_code(t) == code) { Ok(0, rest) } else { Fail() }
+  }
+}
+
+// Combinators
+
+def seq(p: Parser, q: Parser, f: Fun2): Parser = box { (ts: List[Token]) =>
+  p(ts) match {
+    case Fail() => Fail()
+    case Ok(a, rest1) =>
+      q(rest1) match {
+        case Fail() => Fail()
+        case Ok(b, rest2) => Ok(f(a, b), rest2)
+      }
+  }
+}
+
+def alt(p: Parser, q: Parser): Parser = box { (ts: List[Token]) =>
+  p(ts) match {
+    case Fail() => q(ts)
+    case Ok(v, rest) => Ok(v, rest)
+  }
+}
+
+def pmap(p: Parser, f: Fun): Parser = box { (ts: List[Token]) =>
+  p(ts) match {
+    case Fail() => Fail()
+    case Ok(v, rest) => Ok(f(v), rest)
+  }
+}
+
+def many_loop(p: Parser, f: Fun2, acc: Int, ts: List[Token]): ParseResult =
+  p(ts) match {
+    case Fail() => Ok(acc, ts)
+    case Ok(v, rest) => many_loop(p, f, f(acc, v), rest)
+  }
+
+// Zero or more repetitions of p, folding the results with f starting from z.
+def many(p: Parser, z: Int, f: Fun2): Parser = box { (ts: List[Token]) => many_loop(p, f, z, ts) }
+
+def keep_left(): Fun2 = box { (a: Int, b: Int) => a }
+
+def keep_right(): Fun2 = box { (a: Int, b: Int) => b }
+
+def add_mod(): Fun2 = box { (a: Int, b: Int) => (a + b).mod(modulus()) }
+
+def mul_mod(): Fun2 = box { (a: Int, b: Int) => (a * b).mod(modulus()) }
+
+// Grammar
+
+// expr = term ('+' term)*
+def expr(): Parser =
+  seq(term(), many(seq(symbol(1), term(), keep_right()), 0, add_mod()), add_mod())
+
+// term = factor ('*' factor)*
+def term(): Parser =
+  seq(factor(), many(seq(symbol(2), factor(), keep_right()), 1, mul_mod()), mul_mod())
+
+// factor = num | '(' expr ')'
+def factor(): Parser =
+  alt(
+    pmap(number(), box { (x: Int) => x.mod(modulus()) }),
+    seq(symbol(3), seq(delayed_expr(), symbol(4), keep_left()), keep_right()))
+
+// The recursive reference to expr is delayed until parse time.
+def delayed_expr(): Parser = box { (ts: List[Token]) => expr()(ts) }
+
+def parse_all(ts: List[Token]): Int =
+  expr()(ts) match {
+    case Fail() => -1
+    case Ok(v, rest) =>
+      rest match {
+        case Nil() => v
+        case Cons(t, ts2) => -1
+      }
+  }
+
+def loop(i: Int, n: Int, s: Int, acc: Int): Int =
+  if (i == 0) {
+    acc
+  } else {
+    val s1 = lcg(s)
+    loop(i - 1, n, s1, (acc + parse_all(gen(n, s1, Nil()))).mod(modulus()))
+  }
+
+def main_loop(iters: Int, m: Int, n: Int): Unit = {
+  val res = loop(m, n, 42, 0)
+  if (iters == 1) {
+    println(res)
+  } else {
+    main_loop(iters - 1, m, n)
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(iters_str, Cons(m_str, Cons(n_str, Nil()))) =>
+      with crash("Please provide Integer Arguments")
+      val iters = string::toInt(iters_str)
+      val m = string::toInt(m_str)
+      val n = string::toInt(n_str)
+      main_loop(iters, m, n)
+    case _ => panic("Expected Arguments \"iters\", \"m\", \"n\"")
+  }

@@ -1,0 +1,7 @@
+$(SML_LIB)/basis/basis.mlb
+$(SML_LIB)/basis/sml-nj.mlb
+local
+  Ctak_lib.sml
+in
+  Ctak_mlton.sml
+end
