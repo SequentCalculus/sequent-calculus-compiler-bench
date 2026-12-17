@@ -3,13 +3,10 @@ use super::{
     config::Config,
     errors::Error,
     langs::BenchmarkLanguage,
-    paths::{PLOTS_PATH, RAW_PATH, SUITE_PATH, bin_path_aarch, bin_path_x86},
+    paths::{PLOTS_PATH, RAW_PATH, SUITE_PATH, GENERATED_PATH, bin_path_aarch, bin_path_x86},
 };
 use std::{
-    fs::{create_dir_all, read_dir},
-    path::PathBuf,
-    process::Command,
-    str,
+    fs::{ReadDir, create_dir_all, read_dir}, path::PathBuf, process::Command, str,
 };
 
 pub struct Benchmark {
@@ -20,9 +17,9 @@ pub struct Benchmark {
 }
 
 impl Benchmark {
-    pub fn new(name: &str, exclude_lang: &[BenchmarkLanguage]) -> Result<Benchmark, Error> {
-        let base_path = PathBuf::from(SUITE_PATH).join(name);
-        let mut config_path = base_path.clone().join(name);
+    pub fn new(base_path: PathBuf, exclude_lang: &[BenchmarkLanguage]) -> Result<Benchmark, Error> {
+        let name = base_path.file_name().unwrap().to_str().unwrap().to_string();
+        let mut config_path = base_path.clone().join(&name);
         config_path.set_extension("args");
         let config = Config::from_file(config_path);
 
@@ -228,18 +225,36 @@ impl Benchmark {
         exclude_lang: &[BenchmarkLanguage],
         exclude_bench: &[String],
     ) -> Result<Vec<Benchmark>, Error> {
+        let read_dir_nice = |path: &PathBuf| read_dir(&path).map_err(|err| Error::read_dir(&path, err));
         let mut benchmarks = vec![];
         let suite_path = PathBuf::from(SUITE_PATH);
-        for path in read_dir(&suite_path).map_err(|err| Error::read_dir(&suite_path, err))? {
+        let suite_dirs = read_dir_nice(&suite_path)?;
+        let generated_path = PathBuf::from(GENERATED_PATH);
+        let batch_paths = read_dir_nice(&generated_path)?;
+        let mut all_batch_dirs = vec![];
+        for path in batch_paths {
             let path = path
+                .map_err(|_| Error::path_access(&generated_path, "Read Path"))?
+                .path();
+            if !path.is_dir() {
+                continue;
+            }
+            let batch_dirs = read_dir_nice(&path)?;
+            all_batch_dirs.extend(batch_dirs)
+        }
+        let mut dirs = vec![];
+        dirs.extend(suite_dirs);
+        dirs.extend(all_batch_dirs);
+        for base_path in dirs {
+            let base_path = base_path
                 .map_err(|_| Error::path_access(&suite_path, "Read File"))?
                 .path();
-            let name = path.file_name().unwrap().to_str().unwrap().to_owned();
-            if !path.is_dir() || exclude_bench.contains(&name) {
+            let name = base_path.file_name().unwrap().to_str().unwrap().to_string();
+            if !base_path.is_dir() || exclude_bench.contains(&name) {
                 continue;
             }
 
-            let benchmark = Benchmark::new(&name, exclude_lang)?;
+            let benchmark = Benchmark::new(base_path, exclude_lang)?;
             benchmarks.push(benchmark);
         }
         Ok(benchmarks)
