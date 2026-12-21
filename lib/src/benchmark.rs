@@ -17,8 +17,7 @@ pub struct Benchmark {
 }
 
 impl Benchmark {
-    pub fn new(base_path: PathBuf, exclude_lang: &[BenchmarkLanguage]) -> Result<Benchmark, Error> {
-        let name = base_path.file_name().unwrap().to_str().unwrap().to_string();
+    pub fn new(name: &str, base_path: PathBuf, exclude_lang: &[BenchmarkLanguage]) -> Result<Benchmark, Error> {
         let mut config_path = base_path.clone().join(&name);
         config_path.set_extension("args");
         let config = Config::from_file(config_path);
@@ -254,7 +253,7 @@ impl Benchmark {
                 continue;
             }
 
-            let benchmark = Benchmark::new(base_path, exclude_lang)?;
+            let benchmark = Benchmark::new(&name, base_path, exclude_lang)?;
             benchmarks.push(benchmark);
         }
         Ok(benchmarks)

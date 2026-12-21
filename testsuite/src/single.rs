@@ -17,7 +17,7 @@ fn main() -> Result<(), Error> {
 
     let path = PathBuf::from(&bench_name);
     println!("Testing {bench_name}");
-    let bench = Benchmark::new(path, &[])?;
+    let bench = Benchmark::new(&bench_name, path, &[])?;
     for lang in bench.languages.iter() {
         bench.compile(lang)?;
         let res = bench.run(lang, true)?;
