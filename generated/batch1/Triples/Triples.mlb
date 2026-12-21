@@ -1,6 +1,0 @@
-$(SML_LIB)/basis/basis.mlb
-local
-  Triples_lib.sml
-in
-  Triples_mlton.sml
-end

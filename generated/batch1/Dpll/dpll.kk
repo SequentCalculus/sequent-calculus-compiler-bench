@@ -125,18 +125,10 @@ fun run(m: int64, v: int64): div int64 {
   solve_all(0.int64, m, v, ((426.int64 * v) + 50.int64) / 100.int64, 42.int64, 0.int64, 0.int64)
 }
 
-fun main_loop(iters: int64, m: int64, v: int64): <div, console> () {
-  val res = run(m, v)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, m, v)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val m = unjust(parse-int(unjust(head(tail(args))))).int64
-  val v = unjust(parse-int(unjust(head(tail(tail(args)))))).int64
-  main_loop(iters, m, v)
+  val m = unjust(parse-int(unjust(head(args)))).int64
+  val v = unjust(parse-int(unjust(head(tail(args))))).int64
+  val res = run(m, v)
+  println(res)
 }

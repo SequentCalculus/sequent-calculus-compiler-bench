@@ -65,14 +65,8 @@ let rec loop i n acc =
   if i = 0 then acc
   else loop (i - 1) n (acc + compute i n)
 
-let rec main_loop iters k n =
-  let res = loop k n 0 in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) k n
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let k = int_of_string Sys.argv.(2) in
-  let n = int_of_string Sys.argv.(3) in
-  main_loop iters k n
+  let k = int_of_string Sys.argv.(1) in
+  let n = int_of_string Sys.argv.(2) in
+  let res = loop k n 0 in
+  print_endline (string_of_int res)

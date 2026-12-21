@@ -72,22 +72,13 @@ def pairs_loop(p: Int, k: Int, n: Int, acc: Int): Int =
 def run(n: Int, k: Int): Int =
   pairs_loop(0, k, n, 0)
 
-def main_loop(iters: Int, n: Int, k: Int): Unit = {
-  val res = run(n, k)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, n, k)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(n_str, Cons(k_str, Nil()))) =>
+    case Cons(n_str, Cons(k_str, Nil())) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val n = string::toInt(n_str)
       val k = string::toInt(k_str)
-      main_loop(iters, n, k)
-    case _ => panic("Expected Arguments \"iters\", \"n\", \"k\"")
+      val res = run(n, k)
+      println(res)
+    case _ => panic("Expected Arguments \"n\", \"k\"")
   }

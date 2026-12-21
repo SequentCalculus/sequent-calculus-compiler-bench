@@ -1,5 +1,5 @@
-args = ["1", "1000000"]
-test_args = ["1", "1000"]
+args = ["1000000"]
+test_args = ["1000"]
 expected = "45"
 runs = 10
 suite = "custom"

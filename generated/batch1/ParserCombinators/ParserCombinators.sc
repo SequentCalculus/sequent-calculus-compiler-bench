@@ -184,16 +184,8 @@ def loop(i: i64, n: i64, s: i64, acc: i64): i64 {
   }
 }
 
-def main_loop(iters: i64, m: i64, n: i64): i64 {
+def main(m: i64, n: i64): i64 {
   let res: i64 = loop(m, n, 42, 0);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, m, n)
-  }
-}
-
-def main(iters: i64, m: i64, n: i64): i64 {
-  main_loop(iters, m, n)
+  println_i64(res);
+  0
 }

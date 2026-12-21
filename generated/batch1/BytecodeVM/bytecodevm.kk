@@ -127,17 +127,9 @@ fun program(n: int64): list<instr> {
     Load(1.int64), Load(0.int64), Pop, Halt ]
 }
 
-fun main_loop(iters: int64, n: int64): <console, div> () {
-  val res = exec(program(n), 0.int64, Nil, [0.int64, 0.int64, 0.int64])
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, n)
-}
-
 fun main(): <ndet, exn, console, div> () {
   val args = get-args()
-  val iters = unjust(parse-int(head_list(args))).int64
-  val n = unjust(parse-int(head_list(tail(args)))).int64
-  main_loop(iters, n)
+  val n = unjust(parse-int(head_list(args))).int64
+  val res = exec(program(n), 0.int64, Nil, [0.int64, 0.int64, 0.int64])
+  println(res)
 }

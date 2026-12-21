@@ -123,19 +123,11 @@ structure ParserCombinators = struct
       in loop (i - 1) n s1 ((acc + parse_all (gen n s1 nil)) mod modulus)
       end
 
-  fun main_loop iters m n =
-    let val res = loop m n 42 0
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) m n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val m = valOf (Int.fromString (hd (tl args)))
-        val n = valOf (Int.fromString (hd (tl (tl args))))
+    let val m = valOf (Int.fromString (hd args))
+        val n = valOf (Int.fromString (hd (tl args)))
+        val res = loop m n 42 0
     in
-      main_loop iters m n
+      print ((Int.toString res) ^ "\n")
     end
 end

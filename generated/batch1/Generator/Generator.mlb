@@ -1,6 +1,0 @@
-$(SML_LIB)/basis/basis.mlb
-local
-  Generator_lib.sml
-in
-  Generator_mlton.sml
-end

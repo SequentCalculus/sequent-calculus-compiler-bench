@@ -256,16 +256,8 @@ def run(k: i64): i64 {
   count_maps(l2, l2) + (count_maps(l3, l3) + (count_maps(l2, l3) + (count_maps(l3, l2) + count_maps(l4, l4))))
 }
 
-def main_loop(iters: i64, k: i64): i64 {
+def main(k: i64): i64 {
   let res: i64 = run(k);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, k)
-  }
-}
-
-def main(iters: i64, k: i64): i64 {
-  main_loop(iters, k)
+  println_i64(res);
+  0
 }

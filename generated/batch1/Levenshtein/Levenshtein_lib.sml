@@ -62,19 +62,11 @@ structure Levenshtein = struct
 
   fun run_bench n k = pairs_loop 0 k n 0
 
-  fun main_loop iters n k =
-    let val res = run_bench n k
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n k
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
-        val k = valOf (Int.fromString (hd (tl (tl args))))
+    let val n = valOf (Int.fromString (hd args))
+        val k = valOf (Int.fromString (hd (tl args)))
+        val res = run_bench n k
     in
-      main_loop iters n k
+      print ((Int.toString res) ^ "\n")
     end
 end

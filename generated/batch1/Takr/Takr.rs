@@ -901,23 +901,9 @@ fn tak99(x: i64, y: i64, z: i64) -> i64 {
     }
 }
 
-fn main_loop(iters: u64, x: i64, y: i64, z: i64) {
-    let res = tak0(x, y, z);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, x, y, z)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let x = args
         .next()
         .expect("Missing Argument x")
@@ -933,5 +919,6 @@ fn main() {
         .expect("Missing Argument z")
         .parse::<i64>()
         .expect("z must be a number");
-    main_loop(iters, x, y, z)
+    let res = tak0(x, y, z);
+    println!("{res}");
 }

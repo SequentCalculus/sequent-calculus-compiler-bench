@@ -91,22 +91,13 @@ def loop(i: Int, n: Int, acc: Int): Int =
     loop(i - 1, n, acc + compute(i, n))
   }
 
-def main_loop(iters: Int, k: Int, n: Int): Unit = {
-  val res = loop(k, n, 0)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, k, n)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(k_str, Cons(n_str, Nil()))) =>
+    case Cons(k_str, Cons(n_str, Nil())) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val k = string::toInt(k_str)
       val n = string::toInt(n_str)
-      main_loop(iters, k, n)
-    case _ => panic("Expected Arguments \"iters\", \"k\", \"n\"")
+      val res = loop(k, n, 0)
+      println(res)
+    case _ => panic("Expected Arguments \"k\", \"n\"")
   }

@@ -23,17 +23,9 @@ fun iter_div2(ls: list<()>, acc: list<()>): exn list<()> {
     _ -> throw("Odd Length List")
 }
 
-fun main_loop(iters: int64, n: int64): <div, console, exn> () {
-  val res = len(iter_div2(create_n(n), Nil))
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, n)
-}
-
 fun main(): <ndet, exn, div, console, exn> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val n = unjust(parse-int(unjust(head(tail(args))))).int64
-  main_loop(iters, n)
+  val n = unjust(parse-int(unjust(head(args)))).int64
+  val res = len(iter_div2(create_n(n), Nil))
+  println(res)
 }

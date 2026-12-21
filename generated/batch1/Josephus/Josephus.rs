@@ -100,23 +100,9 @@ fn run(n: i64, kmax: i64) -> i64 {
     sum_survivors(n, 2, kmax, 0)
 }
 
-fn main_loop(iters: u64, n: i64, kmax: i64) {
-    let res = run(n, kmax);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, n, kmax)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let n = args
         .next()
         .expect("Missing Argument n")
@@ -127,5 +113,6 @@ fn main() {
         .expect("Missing Argument kmax")
         .parse::<i64>()
         .expect("kmax must be a number");
-    main_loop(iters, n, kmax)
+    let res = run(n, kmax);
+    println!("{res}");
 }

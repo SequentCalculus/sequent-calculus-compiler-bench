@@ -211,17 +211,9 @@ fun run(k: int64): div int64 {
   count_maps(l2, l2) + count_maps(l3, l3) + count_maps(l2, l3) + count_maps(l3, l2) + count_maps(l4, l4)
 }
 
-fun main_loop(iters: int64, k: int64): <div, console> () {
-  val res = run(k)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, k)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val k = unjust(parse-int(unjust(head(tail(args))))).int64
-  main_loop(iters, k)
+  val k = unjust(parse-int(unjust(head(args)))).int64
+  val res = run(k)
+  println(res)
 }

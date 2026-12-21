@@ -21,18 +21,10 @@ structure Church = struct
       in loop (i - 1) (acc + to_int (add (mul c c) c))
       end
 
-  fun main_loop iters n =
-    let val res = loop n 0
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
+    let val n = valOf (Int.fromString (hd args))
+        val res = loop n 0
     in
-      main_loop iters n
+      print ((Int.toString res) ^ "\n")
     end
 end

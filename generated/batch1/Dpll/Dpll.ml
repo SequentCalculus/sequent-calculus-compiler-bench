@@ -84,14 +84,8 @@ let rec solve_all i m v nc x sat d =
 
 let run m v = solve_all 0 m v (((426 * v) + 50) / 100) 42 0 0
 
-let rec main_loop iters m v =
-  let res = run m v in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) m v
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let m = int_of_string Sys.argv.(2) in
-  let v = int_of_string Sys.argv.(3) in
-  main_loop iters m v
+  let m = int_of_string Sys.argv.(1) in
+  let v = int_of_string Sys.argv.(2) in
+  let res = run m v in
+  print_endline (string_of_int res)

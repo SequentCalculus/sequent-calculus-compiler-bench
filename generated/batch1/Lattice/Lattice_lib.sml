@@ -158,18 +158,10 @@ structure Lattice = struct
       count_maps l2 l2 + count_maps l3 l3 + count_maps l2 l3 + count_maps l3 l2 + count_maps l4 l4
     end
 
-  fun main_loop iters k =
-    let val res = run_bench k
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) k
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val k = valOf (Int.fromString (hd (tl args)))
+    let val k = valOf (Int.fromString (hd args))
+        val res = run_bench k
     in
-      main_loop iters k
+      print ((Int.toString res) ^ "\n")
     end
 end

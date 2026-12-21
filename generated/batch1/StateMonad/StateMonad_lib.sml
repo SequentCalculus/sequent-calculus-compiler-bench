@@ -23,18 +23,10 @@ structure StateMonad = struct
 
   fun run_loop n = case loop 1 n 0 of P (_, s) => s
 
-  fun main_loop iters n =
-    let val res = run_loop n
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
+    let val n = valOf (Int.fromString (hd args))
+        val res = run_loop n
     in
-      main_loop iters n
+      print ((Int.toString res) ^ "\n")
     end
 end

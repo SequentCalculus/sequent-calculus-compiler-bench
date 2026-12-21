@@ -214,23 +214,9 @@ fn run(n: i64, m: i64) -> i64 {
     sum_dist(&dijkstra(insert(HLeaf, 0, 0), dist, &adj), 0)
 }
 
-fn main_loop(iters: u64, n: i64, m: i64) {
-    let res = run(n, m);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, n, m)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let n = args
         .next()
         .expect("Missing Argument n")
@@ -241,5 +227,6 @@ fn main() {
         .expect("Missing Argument m")
         .parse::<i64>()
         .expect("m must be a number");
-    main_loop(iters, n, m)
+    let res = run(n, m);
+    println!("{res}");
 }

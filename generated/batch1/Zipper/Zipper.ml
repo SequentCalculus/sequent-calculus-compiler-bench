@@ -45,14 +45,8 @@ and walk m x t c ups =
 
 let run d m = walk m 42 (make d) Top 0
 
-let rec main_loop iters d m =
-  let res = run d m in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) d m
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let d = int_of_string Sys.argv.(2) in
-  let m = int_of_string Sys.argv.(3) in
-  main_loop iters d m
+  let d = int_of_string Sys.argv.(1) in
+  let m = int_of_string Sys.argv.(2) in
+  let res = run d m in
+  print_endline (string_of_int res)

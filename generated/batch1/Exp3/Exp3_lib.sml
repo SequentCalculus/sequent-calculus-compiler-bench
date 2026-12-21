@@ -25,18 +25,10 @@ structure Exp3 = struct
 
   fun run_bench n = to_int (exp (from_int 3) (from_int n))
 
-  fun main_loop iters n =
-    let val res = run_bench n
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
+    let val n = valOf (Int.fromString (hd args))
+        val res = run_bench n
     in
-      main_loop iters n
+      print ((Int.toString res) ^ "\n")
     end
 end

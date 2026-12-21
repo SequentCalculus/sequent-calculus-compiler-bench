@@ -798,16 +798,8 @@ def tak99(x: i64, y: i64, z: i64): i64 {
   }
 }
 
-def main_loop(iters: i64, x: i64, y: i64, z: i64): i64 {
+def main(x: i64, y: i64, z: i64): i64 {
   let res: i64 = tak0(x, y, z);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, x, y, z)
-  }
-}
-
-def main(iters: i64, x: i64, y: i64, z: i64): i64 {
-  main_loop(iters, x, y, z)
+  println_i64(res);
+  0
 }

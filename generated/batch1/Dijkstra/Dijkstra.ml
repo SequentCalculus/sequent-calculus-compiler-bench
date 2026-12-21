@@ -112,14 +112,8 @@ let run n m =
   let dist = update_dist (build_dist 0 n) 0 0 in
   sum_dist (dijkstra (insert HLeaf 0 0) dist adj) 0
 
-let rec main_loop iters n m =
-  let res = run n m in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) n m
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let n = int_of_string Sys.argv.(2) in
-  let m = int_of_string Sys.argv.(3) in
-  main_loop iters n m
+  let n = int_of_string Sys.argv.(1) in
+  let m = int_of_string Sys.argv.(2) in
+  let res = run n m in
+  print_endline (string_of_int res)

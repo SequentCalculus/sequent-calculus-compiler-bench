@@ -1,5 +1,5 @@
-args = ["1", "20000"]
-test_args = ["1", "10"]
+args = ["20000"]
+test_args = ["10"]
 expected = "323370260"
 runs = 10
 suite = "Folklore to Fact"

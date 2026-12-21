@@ -154,18 +154,11 @@ structure Unify = struct
 
   fun run_bench m d = run_loop 0 m d 42 0 0
 
-  fun main_loop iters m d =
-    let val res = run_bench m d
-    in
-      if iters = 1 then print (Int.toString res ^ "\n")
-      else main_loop (iters - 1) m d
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val m = valOf (Int.fromString (hd (tl args)))
-        val d = valOf (Int.fromString (hd (tl (tl args))))
+    let val m = valOf (Int.fromString (hd args))
+        val d = valOf (Int.fromString (hd (tl args)))
+        val res = run_bench m d
     in
-      main_loop iters m d
+      print (Int.toString res ^ "\n")
     end
 end

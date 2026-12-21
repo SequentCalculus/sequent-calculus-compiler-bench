@@ -125,19 +125,11 @@ structure Dijkstra = struct
       sum_dist (dijkstra (insert HLeaf 0 0) dist adj) 0
     end
 
-  fun main_loop iters n m =
-    let val res = run_bench n m
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n m
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
-        val m = valOf (Int.fromString (hd (tl (tl args))))
+    let val n = valOf (Int.fromString (hd args))
+        val m = valOf (Int.fromString (hd (tl args)))
+        val res = run_bench n m
     in
-      main_loop iters n m
+      print ((Int.toString res) ^ "\n")
     end
 end

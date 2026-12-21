@@ -1,7 +1,0 @@
-$(SML_LIB)/basis/basis.mlb
-$(SML_LIB)/basis/sml-nj.mlb
-local
-  ParsingDollars_lib.sml
-in
-  ParsingDollars_mlton.sml
-end

@@ -96,16 +96,8 @@ def run(n: i64, k: i64): i64 {
   pairs_loop(0, k, n, 0)
 }
 
-def main_loop(iters: i64, n: i64, k: i64): i64 {
+def main(n: i64, k: i64): i64 {
   let res: i64 = run(n, k);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, n, k)
-  }
-}
-
-def main(iters: i64, n: i64, k: i64): i64 {
-  main_loop(iters, n, k)
+  println_i64(res);
+  0
 }

@@ -166,23 +166,9 @@ fn run(m: i64, v: i64) -> i64 {
     solve_all(0, m, v, ((426 * v) + 50) / 100, 42, 0, 0)
 }
 
-fn main_loop(iters: u64, m: i64, v: i64) {
-    let res = run(m, v);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, m, v)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let m = args
         .next()
         .expect("Missing Argument m")
@@ -193,5 +179,6 @@ fn main() {
         .expect("Missing Argument v")
         .parse::<i64>()
         .expect("v must be a number");
-    main_loop(iters, m, v)
+    let res = run(m, v);
+    println!("{res}");
 }

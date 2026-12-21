@@ -157,22 +157,13 @@ def loop(i: Int, n: Int, s: Int, acc: Int): Int =
     loop(i - 1, n, s1, (acc + parse_all(gen(n, s1, Nil()))).mod(modulus()))
   }
 
-def main_loop(iters: Int, m: Int, n: Int): Unit = {
-  val res = loop(m, n, 42, 0)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, m, n)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(m_str, Cons(n_str, Nil()))) =>
+    case Cons(m_str, Cons(n_str, Nil())) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val m = string::toInt(m_str)
       val n = string::toInt(n_str)
-      main_loop(iters, m, n)
-    case _ => panic("Expected Arguments \"iters\", \"m\", \"n\"")
+      val res = loop(m, n, 42, 0)
+      println(res)
+    case _ => panic("Expected Arguments \"m\", \"n\"")
   }

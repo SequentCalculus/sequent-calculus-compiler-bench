@@ -1,5 +1,0 @@
-args = ["2500", "18", "12", "6"]
-test_args = ["1", "9", "6", "3"]
-expected = "6"
-runs = 10
-suite = "Folklore to Fact"

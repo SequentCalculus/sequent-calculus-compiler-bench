@@ -156,16 +156,8 @@ def run(m: i64, v: i64): i64 {
   solve_all(0, m, v, ((426 * v) + 50) / 100, 42, 0, 0)
 }
 
-def main_loop(iters: i64, m: i64, v: i64): i64 {
+def main(m: i64, v: i64): i64 {
   let res: i64 = run(m, v);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, m, v)
-  }
-}
-
-def main(iters: i64, m: i64, v: i64): i64 {
-  main_loop(iters, m, v)
+  println_i64(res);
+  0
 }

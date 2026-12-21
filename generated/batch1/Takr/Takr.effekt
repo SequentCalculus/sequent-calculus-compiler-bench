@@ -700,23 +700,14 @@ def tak99(x: Int, y: Int, z: Int): Int =
     z
   }
 
-def main_loop(iters: Int, x: Int, y: Int, z: Int): Unit = {
-  val res = tak0(x, y, z)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, x, y, z)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(x_str, Cons(y_str, Cons(z_str, Nil())))) =>
+    case Cons(x_str, Cons(y_str, Cons(z_str, Nil()))) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val x = string::toInt(x_str)
       val y = string::toInt(y_str)
       val z = string::toInt(z_str)
-      main_loop(iters, x, y, z)
-    case _ => panic("Expected Arguments \"iters\", \"x\", \"y\", \"z\"")
+      val res = tak0(x, y, z)
+      println(res)
+    case _ => panic("Expected Arguments \"x\", \"y\", \"z\"")
   }

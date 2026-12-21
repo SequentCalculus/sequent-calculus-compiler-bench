@@ -187,18 +187,10 @@ fun run(m: int64, d: int64): div int64 {
   run_loop(0.int64, m, d, 42.int64, 0.int64, 0.int64)
 }
 
-fun main_loop(iters: int64, m: int64, d: int64): <console, div> () {
-  val res = run(m, d)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, m, d)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val m = unjust(parse-int(unjust(head(tail(args))))).int64
-  val d = unjust(parse-int(unjust(head(tail(tail(args)))))).int64
-  main_loop(iters, m, d)
+  val m = unjust(parse-int(unjust(head(args)))).int64
+  val d = unjust(parse-int(unjust(head(tail(args))))).int64
+  val res = run(m, d)
+  println(res)
 }

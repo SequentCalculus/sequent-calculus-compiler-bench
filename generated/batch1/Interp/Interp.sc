@@ -78,16 +78,8 @@ def program(n: i64): Expr {
   App(Lam(App(Var(0), Lit(n))), fib())
 }
 
-def main_loop(iters: i64, n: i64): i64 {
+def main(n: i64): i64 {
   let res: i64 = as_int(eval(program(n), Nil));
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, n)
-  }
-}
-
-def main(iters: i64, n: i64): i64 {
-  main_loop(iters, n)
+  println_i64(res);
+  0
 }

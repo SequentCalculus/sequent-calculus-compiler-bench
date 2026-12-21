@@ -103,18 +103,10 @@ structure BytecodeVM = struct
       (* 29: return acc *)
       Load 1, Load 0, Pop, Halt ]
 
-  fun main_loop iters n =
-    let val res = exec (program n) 0 nil [0, 0, 0]
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
+    let val n = valOf (Int.fromString (hd args))
+        val res = exec (program n) 0 nil [0, 0, 0]
     in
-      main_loop iters n
+      print ((Int.toString res) ^ "\n")
     end
 end

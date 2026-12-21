@@ -67,18 +67,10 @@ fun run(n: int64, kmax: int64): div int64 {
   sum_survivors(n, 2.int64, kmax, 0.int64)
 }
 
-fun main_loop(iters: int64, n: int64, kmax: int64): <div, console> () {
-  val res = run(n, kmax)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, n, kmax)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val n = unjust(parse-int(unjust(head(tail(args))))).int64
-  val kmax = unjust(parse-int(unjust(head(tail(tail(args)))))).int64
-  main_loop(iters, n, kmax)
+  val n = unjust(parse-int(unjust(head(args)))).int64
+  val kmax = unjust(parse-int(unjust(head(tail(args))))).int64
+  val res = run(n, kmax)
+  println(res)
 }

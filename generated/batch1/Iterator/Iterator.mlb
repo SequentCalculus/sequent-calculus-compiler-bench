@@ -1,6 +1,0 @@
-$(SML_LIB)/basis/basis.mlb
-local
-  Iterator_lib.sml
-in
-  Iterator_mlton.sml
-end

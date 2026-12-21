@@ -69,22 +69,13 @@ def walk(m: Int, x: Int, t: Tree, c: Ctx, ups: Int): Int =
 
 def run(d: Int, m: Int): Int = walk(m, 42, make(d), Top(), 0)
 
-def main_loop(iters: Int, d: Int, m: Int): Unit = {
-  val res = run(d, m)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, d, m)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(d_str, Cons(m_str, Nil()))) =>
+    case Cons(d_str, Cons(m_str, Nil())) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val d = string::toInt(d_str)
       val m = string::toInt(m_str)
-      main_loop(iters, d, m)
-    case _ => panic("Expected Arguments \"iters\", \"d\", \"m\"")
+      val res = run(d, m)
+      println(res)
+    case _ => panic("Expected Arguments \"d\", \"m\"")
   }

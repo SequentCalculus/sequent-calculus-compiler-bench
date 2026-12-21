@@ -1,5 +1,5 @@
-args = ["1", "60"]
-test_args = ["1", "3"]
+args = ["60"]
+test_args = ["3"]
 expected = "9"
 runs = 10
 suite = "NoFib"

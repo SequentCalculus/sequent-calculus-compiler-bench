@@ -344,27 +344,14 @@ fn run(k: i64) -> i64 {
         + count_maps(&l4, &l4)
 }
 
-fn main_loop(iters: u64, k: i64) {
-    let res = run(k);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, k)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let k = args
         .next()
         .expect("Missing Argument k")
         .parse::<i64>()
         .expect("k must be a number");
-    main_loop(iters, k)
+    let res = run(k);
+    println!("{res}");
 }

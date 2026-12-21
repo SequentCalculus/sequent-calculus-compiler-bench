@@ -69,16 +69,8 @@ def run(d: i64, m: i64): i64 {
   walk(m, 42, make(d), Top, 0)
 }
 
-def main_loop(iters: i64, d: i64, m: i64): i64 {
+def main(d: i64, m: i64): i64 {
   let res: i64 = run(d, m);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, d, m)
-  }
-}
-
-def main(iters: i64, d: i64, m: i64): i64 {
-  main_loop(iters, d, m)
+  println_i64(res);
+  0
 }

@@ -22,13 +22,7 @@ let rec loop i n : state =
 
 let run_loop n = match loop 1 n 0 with P (_, s) -> s
 
-let rec main_loop iters n =
-  let res = run_loop n in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) n
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let n = int_of_string Sys.argv.(2) in
-  main_loop iters n
+  let n = int_of_string Sys.argv.(1) in
+  let res = run_loop n in
+  print_endline (string_of_int res)

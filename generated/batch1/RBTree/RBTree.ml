@@ -66,13 +66,7 @@ let make_tree n = make_tree_aux n Leaf
 
 let run n = count (make_tree n) 0
 
-let rec main_loop iters n =
-  let res = run n in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) n
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let n = int_of_string Sys.argv.(2) in
-  main_loop iters n
+  let n = int_of_string Sys.argv.(1) in
+  let res = run n in
+  print_endline (string_of_int res)

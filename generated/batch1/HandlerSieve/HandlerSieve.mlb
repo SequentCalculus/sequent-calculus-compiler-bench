@@ -1,6 +1,0 @@
-$(SML_LIB)/basis/basis.mlb
-local
-  HandlerSieve_lib.sml
-in
-  HandlerSieve_mlton.sml
-end

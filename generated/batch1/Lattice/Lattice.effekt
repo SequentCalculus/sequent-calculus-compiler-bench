@@ -212,21 +212,12 @@ def run(k: Int): Int = {
   count_maps(l2, l2) + count_maps(l3, l3) + count_maps(l2, l3) + count_maps(l3, l2) + count_maps(l4, l4)
 }
 
-def main_loop(iters: Int, k: Int): Unit = {
-  val res = run(k)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, k)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(k_str, Nil())) =>
+    case Cons(k_str, Nil()) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val k = string::toInt(k_str)
-      main_loop(iters, k)
-    case _ => panic("Expected Arguments \"iters\", \"k\"")
+      val res = run(k)
+      println(res)
+    case _ => panic("Expected Arguments \"k\"")
   }

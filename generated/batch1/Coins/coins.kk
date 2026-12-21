@@ -30,17 +30,9 @@ fun run(v: int64): div int64 {
   pay(v, coins())
 }
 
-fun main_loop(iters: int64, v: int64): <div, console> () {
-  val res = run(v)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, v)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val v = unjust(parse-int(unjust(head(tail(args))))).int64
-  main_loop(iters, v)
+  val v = unjust(parse-int(unjust(head(args)))).int64
+  val res = run(v)
+  println(res)
 }

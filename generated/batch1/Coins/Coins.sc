@@ -39,16 +39,8 @@ def run(v: i64): i64 {
   pay(v, coins())
 }
 
-def main_loop(iters: i64, v: i64): i64 {
+def main(v: i64): i64 {
   let res: i64 = run(v);
-  if iters == 1 {
-    println_i64(res);
-    0
-  } else {
-    main_loop(iters - 1, v)
-  }
-}
-
-def main(iters: i64, v: i64): i64 {
-  main_loop(iters, v)
+  println_i64(res);
+  0
 }

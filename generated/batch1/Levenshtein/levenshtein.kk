@@ -75,18 +75,10 @@ fun run(n: int64, k: int64): div int64 {
   pairs_loop(0.int64, k, n, 0.int64)
 }
 
-fun main_loop(iters: int64, n: int64, k: int64): <div, console> () {
-  val res = run(n, k)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, n, k)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val n = unjust(parse-int(unjust(head(tail(args))))).int64
-  val k = unjust(parse-int(unjust(head(tail(tail(args)))))).int64
-  main_loop(iters, n, k)
+  val n = unjust(parse-int(unjust(head(args)))).int64
+  val k = unjust(parse-int(unjust(head(tail(args))))).int64
+  val res = run(n, k)
+  println(res)
 }

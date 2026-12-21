@@ -17,18 +17,10 @@ structure Coins = struct
 
   fun run_bench v = pay v (coins ())
 
-  fun main_loop iters v =
-    let val res = run_bench v
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) v
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val v = valOf (Int.fromString (hd (tl args)))
+    let val v = valOf (Int.fromString (hd args))
+        val res = run_bench v
     in
-      main_loop iters v
+      print ((Int.toString res) ^ "\n")
     end
 end

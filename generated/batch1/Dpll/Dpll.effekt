@@ -135,22 +135,13 @@ def solve_all(i: Int, m: Int, v: Int, nc: Int, x: Int, sat: Int, d: Int): Int =
 
 def run(m: Int, v: Int): Int = solve_all(0, m, v, ((426 * v) + 50) / 100, 42, 0, 0)
 
-def main_loop(iters: Int, m: Int, v: Int): Unit = {
-  val res = run(m, v)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, m, v)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(m_str, Cons(v_str, Nil()))) =>
+    case Cons(m_str, Cons(v_str, Nil())) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val m = string::toInt(m_str)
       val v = string::toInt(v_str)
-      main_loop(iters, m, v)
-    case _ => panic("Expected Arguments \"iters\", \"m\", \"v\"")
+      val res = run(m, v)
+      println(res)
+    case _ => panic("Expected Arguments \"m\", \"v\"")
   }

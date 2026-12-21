@@ -67,19 +67,11 @@ structure Nbe = struct
     if i = 0 then acc
     else loop (i - 1) n (acc + compute i n)
 
-  fun main_loop iters k n =
-    let val res = loop k n 0
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) k n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val k = valOf (Int.fromString (hd (tl args)))
-        val n = valOf (Int.fromString (hd (tl (tl args))))
+    let val k = valOf (Int.fromString (hd args))
+        val n = valOf (Int.fromString (hd (tl args)))
+        val res = loop k n 0
     in
-      main_loop iters k n
+      print ((Int.toString res) ^ "\n")
     end
 end

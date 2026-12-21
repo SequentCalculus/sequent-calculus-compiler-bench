@@ -224,28 +224,15 @@ fn program(n: i64) -> List<Instr> {
     prog
 }
 
-fn main_loop(iters: u64, n: i64) {
-    let locals = cons(0, cons(0, cons(0, Rc::new(List::Nil))));
-    let res = exec(&program(n), 0, Rc::new(List::Nil), locals);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, n)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let n = args
         .next()
         .expect("Missing Argument n")
         .parse::<i64>()
         .expect("n must be a number");
-    main_loop(iters, n)
+    let locals = cons(0, cons(0, cons(0, Rc::new(List::Nil))));
+    let res = exec(&program(n), 0, Rc::new(List::Nil), locals);
+    println!("{res}");
 }

@@ -142,13 +142,8 @@ let rec run_loop k m d s succ total =
 
 let run m d = run_loop 0 m d 42 0 0
 
-let rec main_loop iters m d =
-  let res = run m d in
-  if iters = 1 then print_endline (string_of_int res)
-  else main_loop (iters - 1) m d
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let m = int_of_string Sys.argv.(2) in
-  let d = int_of_string Sys.argv.(3) in
-  main_loop iters m d
+  let m = int_of_string Sys.argv.(1) in
+  let d = int_of_string Sys.argv.(2) in
+  let res = run m d in
+  print_endline (string_of_int res)

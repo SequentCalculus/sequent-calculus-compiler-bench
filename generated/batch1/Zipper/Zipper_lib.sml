@@ -48,19 +48,11 @@ structure Zipper = struct
 
   fun run_bench d m = walk m 42 (make d) Top 0
 
-  fun main_loop iters d m =
-    let val res = run_bench d m
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) d m
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val d = valOf (Int.fromString (hd (tl args)))
-        val m = valOf (Int.fromString (hd (tl (tl args))))
+    let val d = valOf (Int.fromString (hd args))
+        val m = valOf (Int.fromString (hd (tl args)))
+        val res = run_bench d m
     in
-      main_loop iters d m
+      print ((Int.toString res) ^ "\n")
     end
 end

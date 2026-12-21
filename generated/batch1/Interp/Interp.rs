@@ -112,27 +112,14 @@ fn program(n: i64) -> Expr {
     )
 }
 
-fn main_loop(iters: u64, n: i64) {
-    let res = as_int(eval(&program(n), &Rc::new(List::Nil)));
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, n)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let n = args
         .next()
         .expect("Missing Argument n")
         .parse::<i64>()
         .expect("n must be a number");
-    main_loop(iters, n)
+    let res = as_int(eval(&program(n), &Rc::new(List::Nil)));
+    println!("{res}");
 }

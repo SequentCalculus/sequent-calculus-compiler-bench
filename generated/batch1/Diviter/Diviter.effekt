@@ -17,21 +17,12 @@ def iter_div2(l: List[Unit], acc: List[Unit]): List[Unit] =
     case _ => acc // panic("Odd length List")
   }
 
-def main_loop(iters: Int, n: Int): Unit = {
-  val res = len(iter_div2(create_n(n), Nil()))
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, n)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(n_str, Nil())) =>
+    case Cons(n_str, Nil()) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val n = string::toInt(n_str)
-      main_loop(iters, n)
-    case _ => panic("Expected Arguments \"iters\" and \"n\"")
+      val res = len(iter_div2(create_n(n), Nil()))
+      println(res)
+    case _ => panic("Expected Argument \"n\"")
   }

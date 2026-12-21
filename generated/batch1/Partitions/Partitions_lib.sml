@@ -5,18 +5,10 @@ structure Partitions = struct
     else if k = 0 then 0
     else partitions (n - k) k + partitions n (k - 1)
 
-  fun main_loop iters n =
-    let val res = partitions n n
-    in
-      if iters = 1 then
-        print ((Int.toString res) ^ "\n")
-      else main_loop (iters - 1) n
-    end
-
   fun run args =
-    let val iters = valOf (Int.fromString (hd args))
-        val n = valOf (Int.fromString (hd (tl args)))
+    let val n = valOf (Int.fromString (hd args))
+        val res = partitions n n
     in
-      main_loop iters n
+      print ((Int.toString res) ^ "\n")
     end
 end

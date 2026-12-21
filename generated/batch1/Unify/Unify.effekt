@@ -184,22 +184,13 @@ def run_loop(k: Int, m: Int, d: Int, s: Int, succ: Int, total: Int): Int =
 
 def run(m: Int, d: Int): Int = run_loop(0, m, d, 42, 0, 0)
 
-def main_loop(iters: Int, m: Int, d: Int): Unit = {
-  val res = run(m, d)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, m, d)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(m_str, Cons(d_str, Nil()))) =>
+    case Cons(m_str, Cons(d_str, Nil())) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val m = string::toInt(m_str)
       val d = string::toInt(d_str)
-      main_loop(iters, m, d)
-    case _ => panic("Expected Arguments \"iters\", \"m\", \"d\"")
+      val res = run(m, d)
+      println(res)
+    case _ => panic("Expected Arguments \"m\", \"d\"")
   }

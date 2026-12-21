@@ -151,13 +151,7 @@ let run k =
   let l4 = maps l3 l3 in
   count_maps l2 l2 + count_maps l3 l3 + count_maps l2 l3 + count_maps l3 l2 + count_maps l4 l4
 
-let rec main_loop iters k =
-  let res = run k in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) k
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let k = int_of_string Sys.argv.(2) in
-  main_loop iters k
+  let k = int_of_string Sys.argv.(1) in
+  let res = run k in
+  print_endline (string_of_int res)

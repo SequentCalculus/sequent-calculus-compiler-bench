@@ -1,6 +1,0 @@
-$(SML_LIB)/basis/basis.mlb
-local
-  QueensCPS_lib.sml
-in
-  QueensCPS_mlton.sml
-end

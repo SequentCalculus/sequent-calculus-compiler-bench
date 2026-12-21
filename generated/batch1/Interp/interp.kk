@@ -72,17 +72,9 @@ fun program(n: int64): expr {
   App(Lam(App(Var(0.int64), Lit(n))), fib())
 }
 
-fun main_loop(iters: int64, n: int64): <div, console> () {
-  val res = as_int(eval(program(n), Nil))
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, n)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val n = unjust(parse-int(unjust(head(tail(args))))).int64
-  main_loop(iters, n)
+  val n = unjust(parse-int(unjust(head(args)))).int64
+  val res = as_int(eval(program(n), Nil))
+  println(res)
 }

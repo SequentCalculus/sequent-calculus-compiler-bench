@@ -119,14 +119,8 @@ let rec loop i n s acc =
     let s1 = lcg s in
     loop (i - 1) n s1 ((acc + parse_all (gen n s1 [])) mod modulus)
 
-let rec main_loop iters m n =
-  let res = loop m n 42 0 in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) m n
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let m = int_of_string Sys.argv.(2) in
-  let n = int_of_string Sys.argv.(3) in
-  main_loop iters m n
+  let m = int_of_string Sys.argv.(1) in
+  let n = int_of_string Sys.argv.(2) in
+  let res = loop m n 42 0 in
+  print_endline (string_of_int res)

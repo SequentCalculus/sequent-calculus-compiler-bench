@@ -75,17 +75,9 @@ fun run(n: int64): div int64 {
   eval(cfold(reassoc(e)))
 }
 
-fun main_loop(iters: int64, n: int64): <div, console> () {
-  val res = run(n)
-  if iters == 1.int64 then
-    println(res)
-  else
-    main_loop(iters - 1.int64, n)
-}
-
 fun main(): <exn, console, div, ndet> () {
   val args = get-args()
-  val iters = unjust(parse-int(unjust(head(args)))).int64
-  val n = unjust(parse-int(unjust(head(tail(args))))).int64
-  main_loop(iters, n)
+  val n = unjust(parse-int(unjust(head(args)))).int64
+  val res = run(n)
+  println(res)
 }

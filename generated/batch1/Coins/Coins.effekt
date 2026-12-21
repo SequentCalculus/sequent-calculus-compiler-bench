@@ -31,21 +31,12 @@ def pay(v: Int, cs: List[(Int, Int)]): Int =
 
 def run(v: Int): Int = pay(v, coins())
 
-def main_loop(iters: Int, v: Int): Unit = {
-  val res = run(v)
-  if (iters == 1) {
-    println(res)
-  } else {
-    main_loop(iters - 1, v)
-  }
-}
-
 def main() =
   commandLineArgs() match {
-    case Cons(iters_str, Cons(v_str, Nil())) =>
+    case Cons(v_str, Nil()) =>
       with crash("Please provide Integer Arguments")
-      val iters = string::toInt(iters_str)
       val v = string::toInt(v_str)
-      main_loop(iters, v)
-    case _ => panic("Expected Arguments \"iters\", \"v\"")
+      val res = run(v)
+      println(res)
+    case _ => panic("Expected Arguments \"v\"")
   }

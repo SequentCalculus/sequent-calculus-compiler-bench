@@ -42,14 +42,8 @@ let rec sum_survivors n k kmax acc =
 
 let run n kmax = sum_survivors n 2 kmax 0
 
-let rec main_loop iters n kmax =
-  let res = run n kmax in
-  if iters = 1 then
-    print_endline (string_of_int res)
-  else main_loop (iters - 1) n kmax
-
 let main =
-  let iters = int_of_string Sys.argv.(1) in
-  let n = int_of_string Sys.argv.(2) in
-  let kmax = int_of_string Sys.argv.(3) in
-  main_loop iters n kmax
+  let n = int_of_string Sys.argv.(1) in
+  let kmax = int_of_string Sys.argv.(2) in
+  let res = run n kmax in
+  print_endline (string_of_int res)

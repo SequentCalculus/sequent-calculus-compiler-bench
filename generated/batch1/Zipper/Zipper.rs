@@ -91,23 +91,9 @@ fn run(d: i64, m: i64) -> i64 {
     walk(m, 42, make(d), Ctx::Top, 0)
 }
 
-fn main_loop(iters: u64, d: i64, m: i64) {
-    let res = run(d, m);
-    if iters == 1 {
-        println!("{res}");
-    } else {
-        main_loop(iters - 1, d, m)
-    }
-}
-
 fn main() {
     let mut args = std::env::args();
     args.next();
-    let iters = args
-        .next()
-        .expect("Missing Argument iterations")
-        .parse::<u64>()
-        .expect("Iterations must be a number");
     let d = args
         .next()
         .expect("Missing Argument d")
@@ -118,5 +104,6 @@ fn main() {
         .expect("Missing Argument m")
         .parse::<i64>()
         .expect("m must be a number");
-    main_loop(iters, d, m)
+    let res = run(d, m);
+    println!("{res}");
 }
