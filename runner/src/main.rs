@@ -15,8 +15,8 @@ pub struct Args {
     /// Optional: Run benchmark instead of hyperfine
     #[arg(long, short)]
     exec: bool,
-    /// Optional: Exclude language
-    #[arg(long)]
+    /// Optional: Exclude languages, comma-separated (e.g. rust,ocaml)
+    #[arg(long, value_delimiter = ',')]
     exclude_language: Vec<BenchmarkLanguage>,
     /// Optional: Exclude benchmark
     #[arg(long)]

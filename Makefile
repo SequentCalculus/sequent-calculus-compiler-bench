@@ -21,6 +21,22 @@ else
 	ulimit -s $(stack_size) && cargo run -- -n $(name)
 endif
 
+non_scc_languages = --exclude-language rust,mlton,smlnj,ocaml,effekt,koka
+ 
+.PHONY: bench-scc
+bench-scc:
+ifeq ($(name),)
+	ulimit -s $(stack_size) && cargo run -- $(non_scc_languages)
+else
+	ulimit -s $(stack_size) && cargo run -- -n $(name) $(non_scc_languages)
+endif
+
+# See `extract_scc.R` for expected directories
+.PHONY: compare-scc
+compare-scc:
+	Rscript extract_scc.R
+	cargo run -p report --bin compare_scc -- $(args)
+
 .PHONY: plots
 plots:
 	cargo run -p report
