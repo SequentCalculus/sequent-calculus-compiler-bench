@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  BankersQueue_lib.sml
+in
+  BankersQueue_mlton.sml
+end

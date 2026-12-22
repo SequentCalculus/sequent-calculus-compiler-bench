@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  MatMult_lib.sml
+in
+  MatMult_mlton.sml
+end

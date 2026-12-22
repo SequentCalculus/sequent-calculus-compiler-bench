@@ -1,0 +1,147 @@
+import args
+
+type Clause {
+  Clause(lits: List[Int], seed: Int)
+}
+
+type Formula {
+  Formula(clauses: List[List[Int]], seed: Int)
+}
+
+type Res {
+  Sat(decisions: Int)
+  Unsat(decisions: Int)
+}
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+def has_var(c: List[Int], vr: Int): Bool =
+  c match {
+    case Nil() => false
+    case Cons(l, ls) =>
+      if (l == vr) {
+        true
+      } else {
+        if (l == (0 - vr)) { true } else { has_var(ls, vr) }
+      }
+  }
+
+// A clause of k literals over distinct variables 1..v.
+def gen_clause(x: Int, v: Int, k: Int, acc: List[Int]): Clause =
+  if (k == 0) {
+    Clause(acc, x)
+  } else {
+    val x1 = lcg(x)
+    val vr = mod(x1 / 65536, v) + 1
+    if (has_var(acc, vr)) {
+      gen_clause(x1, v, k, acc)
+    } else {
+      val x2 = lcg(x1)
+      if (mod(x2 / 65536, 2) == 0) {
+        gen_clause(x2, v, k - 1, Cons(vr, acc))
+      } else {
+        gen_clause(x2, v, k - 1, Cons(0 - vr, acc))
+      }
+    }
+  }
+
+// A random 3-SAT formula with nc clauses over v variables.
+def gen_formula(x: Int, v: Int, nc: Int, acc: List[List[Int]]): Formula =
+  if (nc == 0) {
+    Formula(acc, x)
+  } else {
+    gen_clause(x, v, 3, Nil()) match {
+      case Clause(c, x2) => gen_formula(x2, v, nc - 1, Cons(c, acc))
+    }
+  }
+
+def contains(c: List[Int], l: Int): Bool =
+  c match {
+    case Nil() => false
+    case Cons(y, ys) => if (y == l) { true } else { contains(ys, l) }
+  }
+
+def remove(c: List[Int], l: Int): List[Int] =
+  c match {
+    case Nil() => Nil()
+    case Cons(y, ys) => if (y == l) { remove(ys, l) } else { Cons(y, remove(ys, l)) }
+  }
+
+// Simplify the clause set by setting literal l to true.
+def assign(cs: List[List[Int]], l: Int): List[List[Int]] =
+  cs match {
+    case Nil() => Nil()
+    case Cons(c, rest) =>
+      if (contains(c, l)) {
+        assign(rest, l)
+      } else {
+        Cons(remove(c, 0 - l), assign(rest, l))
+      }
+  }
+
+def has_empty(cs: List[List[Int]]): Bool =
+  cs match {
+    case Nil() => false
+    case Cons(Nil(), rest) => true
+    case Cons(c, rest) => has_empty(rest)
+  }
+
+// The literal of the first unit clause, or 0 if there is none.
+def find_unit(cs: List[List[Int]]): Int =
+  cs match {
+    case Nil() => 0
+    case Cons(Cons(l, Nil()), rest) => l
+    case Cons(c, rest) => find_unit(rest)
+  }
+
+// DPLL with unit propagation, splitting on the first literal of the first clause;
+// d counts the decisions (splits) made so far.
+def dpll(cs: List[List[Int]], d: Int): Res =
+  cs match {
+    case Nil() => Sat(d)
+    case Cons(c, rest) =>
+      if (has_empty(cs)) {
+        Unsat(d)
+      } else {
+        val u = find_unit(cs)
+        if (u == 0) {
+          c match {
+            case Nil() => Unsat(d)
+            case Cons(l, ls) =>
+              dpll(assign(cs, l), d + 1) match {
+                case Sat(d1) => Sat(d1)
+                case Unsat(d1) => dpll(assign(cs, 0 - l), d1)
+              }
+          }
+        } else {
+          dpll(assign(cs, u), d)
+        }
+      }
+  }
+
+// Solve m random instances; returns sat * 1000 + (decisions % 1000).
+def solve_all(i: Int, m: Int, v: Int, nc: Int, x: Int, sat: Int, d: Int): Int =
+  if (i == m) {
+    (sat * 1000) + mod(d, 1000)
+  } else {
+    gen_formula(x, v, nc, Nil()) match {
+      case Formula(cs, x2) =>
+        dpll(cs, d) match {
+          case Sat(d1) => solve_all(i + 1, m, v, nc, x2, sat + 1, d1)
+          case Unsat(d1) => solve_all(i + 1, m, v, nc, x2, sat, d1)
+        }
+    }
+  }
+
+def run(m: Int, v: Int): Int = solve_all(0, m, v, ((426 * v) + 50) / 100, 42, 0, 0)
+
+def main() =
+  commandLineArgs() match {
+    case Cons(m_str, Cons(v_str, Nil())) =>
+      with crash("Please provide Integer Arguments")
+      val m = string::toInt(m_str)
+      val v = string::toInt(v_str)
+      val res = run(m, v)
+      println(res)
+    case _ => panic("Expected Arguments \"m\", \"v\"")
+  }

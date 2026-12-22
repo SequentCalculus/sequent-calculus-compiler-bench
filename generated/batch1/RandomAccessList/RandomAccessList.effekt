@@ -1,0 +1,110 @@
+import args
+
+type Tree {
+  Leaf(x: Int)
+  Node(x: Int, t1: Tree, t2: Tree)
+}
+
+type RList {
+  RNil()
+  RCons(w: Int, t: Tree, rest: RList)
+}
+
+def ral_cons(x: Int, ts: RList): RList =
+  ts match {
+    case RCons(w1, t1, RCons(w2, t2, rest2)) and w1 == w2 =>
+      RCons(1 + w1 + w2, Node(x, t1, t2), rest2)
+    case _ => RCons(1, Leaf(x), ts)
+  }
+
+def tree_lookup(w: Int, i: Int, t: Tree): Int =
+  t match {
+    case Leaf(x) => if (i == 0) { x } else { 0 }
+    case Node(x, t1, t2) =>
+      if (i == 0) {
+        x
+      } else {
+        val h = w / 2
+        if (i <= h) {
+          tree_lookup(h, i - 1, t1)
+        } else {
+          tree_lookup(h, i - 1 - h, t2)
+        }
+      }
+  }
+
+def tree_update(w: Int, i: Int, y: Int, t: Tree): Tree =
+  t match {
+    case Leaf(x) => if (i == 0) { Leaf(y) } else { t }
+    case Node(x, t1, t2) =>
+      if (i == 0) {
+        Node(y, t1, t2)
+      } else {
+        val h = w / 2
+        if (i <= h) {
+          Node(x, tree_update(h, i - 1, y, t1), t2)
+        } else {
+          Node(x, t1, tree_update(h, i - 1 - h, y, t2))
+        }
+      }
+  }
+
+def ral_lookup(i: Int, ts: RList): Int =
+  ts match {
+    case RNil() => 0
+    case RCons(w, t, rest) =>
+      if (i < w) {
+        tree_lookup(w, i, t)
+      } else {
+        ral_lookup(i - w, rest)
+      }
+  }
+
+def ral_update(i: Int, y: Int, ts: RList): RList =
+  ts match {
+    case RNil() => RNil()
+    case RCons(w, t, rest) =>
+      if (i < w) {
+        RCons(w, tree_update(w, i, y, t), rest)
+      } else {
+        RCons(w, t, ral_update(i - w, y, rest))
+      }
+  }
+
+def build(i: Int, n: Int, ts: RList): RList =
+  if (i == n) {
+    ts
+  } else {
+    build(i + 1, n, ral_cons(i, ts))
+  }
+
+def update_all(i: Int, n: Int, ts: RList): RList =
+  if (i == n) {
+    ts
+  } else {
+    val y = mod((ral_lookup(i, ts) * 2) + i, 1000000007)
+    update_all(i + 1, n, ral_update(i, y, ts))
+  }
+
+def sum_all(i: Int, n: Int, ts: RList, acc: Int): Int =
+  if (i == n) {
+    acc
+  } else {
+    sum_all(i + 1, n, ts, mod(acc + ral_lookup(i, ts), 1000000007))
+  }
+
+def run(n: Int): Int = {
+  val ts = build(0, n, RNil())
+  val ts2 = update_all(0, n, ts)
+  sum_all(0, n, ts2, 0)
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

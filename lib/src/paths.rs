@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 pub const SUITE_PATH: &str = "suite";
+pub const GENERATED_PATH: &str = "generated";
 
 pub const BIN_PATH: &str = "target_scc/bin/";
 pub const BIN_X86: &str = "x86_64";

@@ -1,0 +1,6 @@
+args = ["750000"]
+test_args = ["1000"]
+expected = "100"
+runs = 10
+suite = "custom"
+heap_size = 128

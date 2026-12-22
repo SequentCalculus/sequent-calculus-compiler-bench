@@ -1,0 +1,112 @@
+import args
+
+type Color {
+  Red()
+  Black()
+}
+
+type Tree {
+  Leaf()
+  Node(color: Color, left: Tree, key: Int, value: Bool, right: Tree)
+}
+
+def is_red(t: Tree): Bool =
+  t match {
+    case Node(Red(), _, _, _, _) => true
+    case _ => false
+  }
+
+def balance_left(l: Tree, k: Int, v: Bool, r: Tree): Tree =
+  l match {
+    case Node(_, Node(Red(), lx, kx, vx, rx), ky, vy, ry) =>
+      Node(Red(), Node(Black(), lx, kx, vx, rx), ky, vy, Node(Black(), ry, k, v, r))
+    case Node(_, ly, ky, vy, Node(Red(), lx, kx, vx, rx)) =>
+      Node(Red(), Node(Black(), ly, ky, vy, lx), kx, vx, Node(Black(), rx, k, v, r))
+    case Node(_, lx, kx, vx, rx) =>
+      Node(Black(), Node(Red(), lx, kx, vx, rx), k, v, r)
+    case Leaf() => Leaf()
+  }
+
+def balance_right(l: Tree, k: Int, v: Bool, r: Tree): Tree =
+  r match {
+    case Node(_, Node(Red(), lx, kx, vx, rx), ky, vy, ry) =>
+      Node(Red(), Node(Black(), l, k, v, lx), kx, vx, Node(Black(), rx, ky, vy, ry))
+    case Node(_, lx, kx, vx, Node(Red(), ly, ky, vy, ry)) =>
+      Node(Red(), Node(Black(), l, k, v, lx), kx, vx, Node(Black(), ly, ky, vy, ry))
+    case Node(_, lx, kx, vx, rx) =>
+      Node(Black(), l, k, v, Node(Red(), lx, kx, vx, rx))
+    case Leaf() => Leaf()
+  }
+
+def ins(t: Tree, k: Int, v: Bool): Tree =
+  t match {
+    case Leaf() => Node(Red(), Leaf(), k, v, Leaf())
+    case Node(Red(), l, kx, vx, r) =>
+      if (k < kx) {
+        Node(Red(), ins(l, k, v), kx, vx, r)
+      } else if (k > kx) {
+        Node(Red(), l, kx, vx, ins(r, k, v))
+      } else {
+        Node(Red(), l, k, v, r)
+      }
+    case Node(Black(), l, kx, vx, r) =>
+      if (k < kx) {
+        if (is_red(l)) {
+          balance_left(ins(l, k, v), kx, vx, r)
+        } else {
+          Node(Black(), ins(l, k, v), kx, vx, r)
+        }
+      } else if (k > kx) {
+        if (is_red(r)) {
+          balance_right(l, kx, vx, ins(r, k, v))
+        } else {
+          Node(Black(), l, kx, vx, ins(r, k, v))
+        }
+      } else {
+        Node(Black(), l, k, v, r)
+      }
+  }
+
+def set_black(t: Tree): Tree =
+  t match {
+    case Node(_, l, k, v, r) => Node(Black(), l, k, v, r)
+    case Leaf() => t
+  }
+
+def insert(t: Tree, k: Int, v: Bool): Tree =
+  set_black(ins(t, k, v))
+
+def count(t: Tree, acc: Int): Int =
+  t match {
+    case Leaf() => acc
+    case Node(_, l, _, v, r) =>
+      if (v) {
+        count(r, count(l, acc) + 1)
+      } else {
+        count(r, count(l, acc))
+      }
+  }
+
+def make_tree_aux(n: Int, t: Tree): Tree =
+  if (n <= 0) {
+    t
+  } else {
+    val n1 = n - 1
+    make_tree_aux(n1, insert(t, n1, mod(n1, 10) == 0))
+  }
+
+def make_tree(n: Int): Tree =
+  make_tree_aux(n, Leaf())
+
+def run(n: Int): Int =
+  count(make_tree(n), 0)
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

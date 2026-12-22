@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  TreeSort_lib.sml
+in
+  TreeSort_mlton.sml
+end

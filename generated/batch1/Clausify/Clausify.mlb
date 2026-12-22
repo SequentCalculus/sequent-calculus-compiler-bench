@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Clausify_lib.sml
+in
+  Clausify_mlton.sml
+end

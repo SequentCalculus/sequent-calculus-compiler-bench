@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  RandomAccessList_lib.sml
+in
+  RandomAccessList_mlton.sml
+end

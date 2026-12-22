@@ -1,0 +1,223 @@
+import args
+
+type Order {
+  Less()
+  More()
+  Equal()
+  Uncomparable()
+}
+
+// lattice elements: atoms (the base lattice) or sequences of elements (maps)
+type Elem {
+  Atom(a: Int)
+  Tup(es: List[Elem])
+}
+
+record Pair(s: Elem, t: Elem)
+
+type Cmp = (Elem, Elem) => Order at {}
+
+record Lattice(elems: List[Elem], cmp: Cmp)
+
+def eq_order(o1: Order, o2: Order): Bool =
+  (o1, o2) match {
+    case (Less(), Less()) => true
+    case (More(), More()) => true
+    case (Equal(), Equal()) => true
+    case (Uncomparable(), Uncomparable()) => true
+    case _ => false
+  }
+
+def lex_fixed(base: Cmp, fixed: Order, lhs: List[Elem], rhs: List[Elem]): Order =
+  (lhs, rhs) match {
+    case (Nil(), _) => fixed
+    case (_, Nil()) => Uncomparable()
+    case (Cons(l, ls), Cons(r, rs)) =>
+      val probe = base(l, r)
+      if (eq_order(probe, Equal()) || eq_order(probe, fixed)) {
+        lex_fixed(base, fixed, ls, rs)
+      } else {
+        Uncomparable()
+      }
+  }
+
+def lex_first(base: Cmp, lhs: List[Elem], rhs: List[Elem]): Order =
+  (lhs, rhs) match {
+    case (Nil(), _) => Equal()
+    case (_, Nil()) => Uncomparable()
+    case (Cons(l, ls), Cons(r, rs)) =>
+      base(l, r) match {
+        case Less() => lex_fixed(base, Less(), ls, rs)
+        case More() => lex_fixed(base, More(), ls, rs)
+        case Equal() => lex_first(base, ls, rs)
+        case Uncomparable() => Uncomparable()
+      }
+  }
+
+// comparison of sequences, given a comparison of their components
+def lexico(base: Cmp): Cmp =
+  box { (lhs: Elem, rhs: Elem) =>
+    (lhs, rhs) match {
+      case (Tup(ls), Tup(rs)) => lex_first(base, ls, rs)
+      case _ => Uncomparable()
+    }
+  }
+
+def rev_loop(l: List[Elem], acc: List[Elem]): List[Elem] =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => rev_loop(xs, Cons(x, acc))
+  }
+
+def zulu_select_a(ac: List[Elem], lst: List[Elem]) { test: Elem => Bool }: List[Elem] =
+  lst match {
+    case Nil() => rev_loop(ac, Nil())
+    case Cons(head, tail) =>
+      if (test(head)) {
+        zulu_select_a(Cons(head, ac), tail) { test }
+      } else {
+        zulu_select_a(ac, tail) { test }
+      }
+  }
+
+// select the elements of a list which pass a test
+def zulu_select(lst: List[Elem]) { test: Elem => Bool }: List[Elem] =
+  zulu_select_a(Nil(), lst) { test }
+
+def select_map_a(ac: List[Elem], lst: List[Pair]) { test: Pair => Bool }: List[Elem] =
+  lst match {
+    case Nil() => rev_loop(ac, Nil())
+    case Cons(head, tail) =>
+      if (test(head)) {
+        select_map_a(Cons(head.t, ac), tail) { test }
+      } else {
+        select_map_a(ac, tail) { test }
+      }
+  }
+
+// select the pairs of a list which pass a test and take their second components
+def select_map(lst: List[Pair]) { test: Pair => Bool }: List[Elem] =
+  select_map_a(Nil(), lst) { test }
+
+def map_and(lst: List[Elem]) { func: Elem => Bool }: Bool =
+  lst match {
+    case Nil() => true
+    case Cons(x, xs) => if (func(x)) { map_and(xs) { func } } else { false }
+  }
+
+// the images allowed for new, given the partial map pas
+def maps_1(source: Lattice, target: Lattice, pas: List[Pair], new_elem: Elem): List[Elem] = {
+  val scmp = source.cmp
+  val tcmp = target.cmp
+  val less = select_map(pas) { p => eq_order(scmp(p.s, new_elem), Less()) }
+  val more = select_map(pas) { p => eq_order(scmp(p.s, new_elem), More()) }
+  zulu_select(target.elems) { t =>
+    map_and(less) { t2 =>
+      tcmp(t2, t) match {
+        case Less() => true
+        case Equal() => true
+        case _ => false
+      }
+    } && map_and(more) { t2 =>
+      tcmp(t2, t) match {
+        case More() => true
+        case Equal() => true
+        case _ => false
+      }
+    }
+  }
+}
+
+def snds(pas: List[Pair]): List[Elem] =
+  pas match {
+    case Nil() => Nil()
+    case Cons(Pair(s, t), ps) => Cons(t, snds(ps))
+  }
+
+def append_elems(l1: List[Elem], l2: List[Elem]): List[Elem] =
+  l1 match {
+    case Nil() => l2
+    case Cons(x, xs) => Cons(x, append_elems(xs, l2))
+  }
+
+def concat_elems(ls: List[List[Elem]]): List[Elem] =
+  ls match {
+    case Nil() => Nil()
+    case Cons(l, rest) => append_elems(l, concat_elems(rest))
+  }
+
+// maps-rest with to-1 = (list (map cdr pas)) and to-collect = (apply append)
+def maps_rest(source: Lattice, target: Lattice, pas: List[Pair], rest: List[Elem]): List[Elem] =
+  rest match {
+    case Nil() => Cons(Tup(snds(pas)), Nil())
+    case Cons(next, rest1) =>
+      concat_elems(maps_rest_map(source, target, pas, next, rest1, maps_1(source, target, pas, next)))
+  }
+
+def maps_rest_map(source: Lattice, target: Lattice, pas: List[Pair], next: Elem, rest: List[Elem], xs: List[Elem]): List[List[Elem]] =
+  xs match {
+    case Nil() => Nil()
+    case Cons(x, xs1) =>
+      Cons(maps_rest(source, target, Cons(Pair(next, x), pas), rest),
+        maps_rest_map(source, target, pas, next, rest, xs1))
+  }
+
+// the lattice of monotone maps from source to target
+def maps(source: Lattice, target: Lattice): Lattice =
+  Lattice(maps_rest(source, target, Nil(), source.elems), lexico(target.cmp))
+
+def sum_list(l: List[Int]): Int =
+  l match {
+    case Nil() => 0
+    case Cons(x, xs) => x + sum_list(xs)
+  }
+
+// maps-rest with to-1 = 1 and to-collect = sum
+def count_rest(source: Lattice, target: Lattice, pas: List[Pair], rest: List[Elem]): Int =
+  rest match {
+    case Nil() => 1
+    case Cons(next, rest1) =>
+      sum_list(count_rest_map(source, target, pas, next, rest1, maps_1(source, target, pas, next)))
+  }
+
+def count_rest_map(source: Lattice, target: Lattice, pas: List[Pair], next: Elem, rest: List[Elem], xs: List[Elem]): List[Int] =
+  xs match {
+    case Nil() => Nil()
+    case Cons(x, xs1) =>
+      Cons(count_rest(source, target, Cons(Pair(next, x), pas), rest),
+        count_rest_map(source, target, pas, next, rest, xs1))
+  }
+
+// the number of monotone maps from source to target
+def count_maps(source: Lattice, target: Lattice): Int =
+  count_rest(source, target, Nil(), source.elems)
+
+def atoms(i: Int, k: Int): List[Elem] =
+  if (i == k) { Nil() } else { Cons(Atom(i), atoms(i + 1, k)) }
+
+// the k-element chain 0 < 1 < ... < k - 1 (the original uses k = 2: low < high)
+def chain(k: Int): Lattice =
+  Lattice(atoms(0, k), box { (lhs: Elem, rhs: Elem) =>
+    (lhs, rhs) match {
+      case (Atom(a), Atom(b)) =>
+        if (a == b) { Equal() } else if (a < b) { Less() } else { More() }
+      case _ => Uncomparable()
+    }
+  })
+
+def run(k: Int): Int = {
+  val l2 = chain(k)
+  val l3 = maps(l2, l2)
+  val l4 = maps(l3, l3)
+  count_maps(l2, l2) + count_maps(l3, l3) + count_maps(l2, l3) + count_maps(l3, l2) + count_maps(l4, l4)
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(k_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val k = string::toInt(k_str)
+      val res = run(k)
+      println(res)
+    case _ => panic("Expected Arguments \"k\"")
+  }

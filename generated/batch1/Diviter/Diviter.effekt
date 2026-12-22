@@ -1,0 +1,28 @@
+import args
+
+def create_n(n: Int): List[Unit] =
+  if (n == 0) Nil()
+  else Cons((), create_n(n - 1))
+
+def len(l: List[Unit]): Int =
+  l match {
+    case Nil() => 0
+    case Cons(_, xs) => 1 + len(xs)
+  }
+
+def iter_div2(l: List[Unit], acc: List[Unit]): List[Unit] =
+  l match {
+    case Nil() => acc
+    case Cons(x, Cons(y, ys)) => iter_div2(ys, Cons(x, acc))
+    case _ => acc // panic("Odd length List")
+  }
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = len(iter_div2(create_n(n), Nil()))
+      println(res)
+    case _ => panic("Expected Argument \"n\"")
+  }

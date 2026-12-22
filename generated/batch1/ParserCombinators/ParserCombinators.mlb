@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  ParserCombinators_lib.sml
+in
+  ParserCombinators_mlton.sml
+end

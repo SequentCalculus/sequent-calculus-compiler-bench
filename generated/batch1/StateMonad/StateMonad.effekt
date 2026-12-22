@@ -1,0 +1,49 @@
+import args
+
+record Pair(value: Int, state: Int)
+
+// A state monad over an Int state.
+type State = Int => Pair at {}
+type Kont = Int => State at {}
+
+def ret(v: Int): State = box { (s: Int) => Pair(v, s) }
+
+def bind(m: State, f: Kont): State =
+  box { (s: Int) =>
+    m(s) match {
+      case Pair(v, s2) =>
+        val g = f(v)
+        g(s2)
+    }
+  }
+
+def get(): State = box { (s: Int) => Pair(s, s) }
+
+def put(x: Int): State = box { (s: Int) => Pair(0, x) }
+
+// for i = 1..n: get s; put ((s * 31) + i) % 1000000007
+def loop(i: Int, n: Int): State =
+  if (i > n) {
+    ret(0)
+  } else {
+    bind(get(), box { (s: Int) =>
+      bind(put(mod((s * 31) + i, 1000000007)), box { (u: Int) => loop(i + 1, n) })
+    })
+  }
+
+def run_loop(n: Int): Int = {
+  val m = loop(1, n)
+  m(0) match {
+    case Pair(v, s) => s
+  }
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run_loop(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

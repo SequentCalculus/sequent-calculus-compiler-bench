@@ -1,0 +1,36 @@
+import args
+
+// Chain length counts the terms including n and the final 1 (so len(1) = 1).
+def chain_length(n: Int): Int =
+  if (n == 1) {
+    1
+  } else if (mod(n, 2) == 0) {
+    1 + chain_length(n / 2)
+  } else {
+    1 + chain_length((3 * n) + 1)
+  }
+
+def search(i: Int, n: Int, best_start: Int, best_len: Int): Int =
+  if (i < n) {
+    val len = chain_length(i)
+    if (best_len < len) {
+      search(i + 1, n, i, len)
+    } else {
+      search(i + 1, n, best_start, best_len)
+    }
+  } else {
+    (best_start * 1000) + best_len
+  }
+
+def run(n: Int): Int =
+  search(1, n, 1, 1)
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

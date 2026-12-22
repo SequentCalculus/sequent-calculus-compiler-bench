@@ -1,0 +1,36 @@
+import args
+
+type Fun = Int => Int at {}
+type Church = (Fun, Int) => Int at {}
+
+def zero(): Church = box { (f: Fun, x: Int) => x }
+
+def succ(n: Church): Church = box { (f: Fun, x: Int) => f(n(f, x)) }
+
+def add(m: Church, n: Church): Church = box { (f: Fun, x: Int) => m(f, n(f, x)) }
+
+def mul(m: Church, n: Church): Church =
+  box { (f: Fun, x: Int) => m(box { (y: Int) => n(f, y) }, x) }
+
+def from_int(i: Int): Church =
+  if (i == 0) { zero() } else { succ(from_int(i - 1)) }
+
+def to_int(n: Church): Int = n(box { (x: Int) => x + 1 }, 0)
+
+def loop(i: Int, acc: Int): Int =
+  if (i == 0) {
+    acc
+  } else {
+    val c = from_int(i)
+    loop(i - 1, acc + to_int(add(mul(c, c), c)))
+  }
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = loop(n, 0)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

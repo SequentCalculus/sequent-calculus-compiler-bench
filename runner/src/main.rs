@@ -1,6 +1,6 @@
 use clap::Parser;
 use lib::{benchmark::Benchmark, errors::Error, langs::BenchmarkLanguage};
-use std::str;
+use std::{path::PathBuf, str};
 
 #[derive(clap::Parser)]
 pub struct Args {
@@ -27,7 +27,8 @@ fn run() -> Result<(), Error> {
     let args = Args::parse();
     let benchmarks;
     if let Some(name) = args.name {
-        benchmarks = vec![Benchmark::new(&name, &args.exclude_language)?];
+        let path = PathBuf::from(&name);
+        benchmarks = vec![Benchmark::new(&name, path, &args.exclude_language)?];
     } else {
         benchmarks = Benchmark::load_all(&args.exclude_language, &args.exclude_bench)?;
     }

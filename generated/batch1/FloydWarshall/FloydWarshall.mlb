@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  FloydWarshall_lib.sml
+in
+  FloydWarshall_mlton.sml
+end

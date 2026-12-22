@@ -1,0 +1,91 @@
+import args
+
+type Expr {
+  Var(n: Int)
+  Val(v: Int)
+  Add(e1: Expr, e2: Expr)
+  Mul(e1: Expr, e2: Expr)
+}
+
+def max(a: Int, b: Int): Int =
+  if (a < b) { b } else { a }
+
+def mk_expr(n: Int, v: Int): Expr =
+  if (n == 0) {
+    if (v == 0) { Var(1) } else { Val(v) }
+  } else {
+    Add(mk_expr(n - 1, v + 1), mk_expr(n - 1, max(v - 1, 0)))
+  }
+
+def append_add(e0: Expr, e3: Expr): Expr =
+  e0 match {
+    case Add(e1, e2) => Add(e1, append_add(e2, e3))
+    case _ => Add(e0, e3)
+  }
+
+def append_mul(e0: Expr, e3: Expr): Expr =
+  e0 match {
+    case Mul(e1, e2) => Mul(e1, append_mul(e2, e3))
+    case _ => Mul(e0, e3)
+  }
+
+def reassoc(e: Expr): Expr =
+  e match {
+    case Add(e1, e2) => append_add(reassoc(e1), reassoc(e2))
+    case Mul(e1, e2) => append_mul(reassoc(e1), reassoc(e2))
+    case _ => e
+  }
+
+def cfold(e: Expr): Expr =
+  e match {
+    case Add(e1, e2) =>
+      val e1f = cfold(e1)
+      val e2f = cfold(e2)
+      e1f match {
+        case Val(a) =>
+          e2f match {
+            case Val(b) => Val(a + b)
+            case Add(Val(b), f) => Add(Val(a + b), f)
+            case Add(f, Val(b)) => Add(Val(a + b), f)
+            case _ => Add(e1f, e2f)
+          }
+        case _ => Add(e1f, e2f)
+      }
+    case Mul(e1, e2) =>
+      val e1f = cfold(e1)
+      val e2f = cfold(e2)
+      e1f match {
+        case Val(a) =>
+          e2f match {
+            case Val(b) => Val(a * b)
+            case Mul(Val(b), f) => Mul(Val(a * b), f)
+            case Mul(f, Val(b)) => Mul(Val(a * b), f)
+            case _ => Mul(e1f, e2f)
+          }
+        case _ => Mul(e1f, e2f)
+      }
+    case _ => e
+  }
+
+def eval(e: Expr): Int =
+  e match {
+    case Var(_) => 0
+    case Val(v) => v
+    case Add(e1, e2) => eval(e1) + eval(e2)
+    case Mul(e1, e2) => eval(e1) * eval(e2)
+  }
+
+def run(n: Int): Int = {
+  val e = mk_expr(n, 1)
+  eval(cfold(reassoc(e)))
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Transclos_lib.sml
+in
+  Transclos_mlton.sml
+end

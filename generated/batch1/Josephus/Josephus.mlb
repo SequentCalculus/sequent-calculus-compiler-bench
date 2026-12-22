@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Josephus_lib.sml
+in
+  Josephus_mlton.sml
+end

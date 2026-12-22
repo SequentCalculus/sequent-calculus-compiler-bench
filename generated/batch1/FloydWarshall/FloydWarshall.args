@@ -1,0 +1,5 @@
+args = ["300"]
+test_args = ["30"]
+expected = "45429"
+runs = 10
+suite = "custom"

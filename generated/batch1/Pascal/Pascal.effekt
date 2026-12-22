@@ -1,0 +1,50 @@
+import args
+
+def modulus(): Int = 1000000007
+
+def append_zero(l: List[Int]): List[Int] =
+  l match {
+    case Nil() => Cons(0, Nil())
+    case Cons(x, xs) => Cons(x, append_zero(xs))
+  }
+
+def zip_add(xs: List[Int], ys: List[Int]): List[Int] =
+  xs match {
+    case Nil() => Nil()
+    case Cons(x, xs2) => ys match {
+      case Nil() => Nil()
+      case Cons(y, ys2) => Cons(mod(x + y, modulus()), zip_add(xs2, ys2))
+    }
+  }
+
+def next_row(row: List[Int]): List[Int] =
+  zip_add(Cons(0, row), append_zero(row))
+
+def checksum_loop(l: List[Int], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => checksum_loop(xs, mod((acc * 31) + x, modulus()))
+  }
+
+def checksum(l: List[Int]): Int = checksum_loop(l, 0)
+
+def rows_loop(i: Int, n: Int, row: List[Int], acc: Int): Int = {
+  val acc2 = mod(acc + checksum(row), modulus())
+  if (i == n) {
+    acc2
+  } else {
+    rows_loop(i + 1, n, next_row(row), acc2)
+  }
+}
+
+def run(n: Int): Int = rows_loop(0, n, Cons(1, Nil()), 0)
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

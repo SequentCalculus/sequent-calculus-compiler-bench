@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  CFold_lib.sml
+in
+  CFold_mlton.sml
+end

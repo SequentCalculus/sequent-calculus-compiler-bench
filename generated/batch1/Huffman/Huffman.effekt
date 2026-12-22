@@ -1,0 +1,171 @@
+import args
+
+type HTree {
+  HLeaf(s: Int)
+  HNode(l: HTree, r: HTree)
+}
+
+type PQueue {
+  PNil()
+  PCons(w: Int, t: HTree, rest: PQueue)
+}
+
+type Table {
+  TNil()
+  TCons(s: Int, code: List[Int], rest: Table)
+}
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+// skewed symbol in 0..63: product of two 6-bit fields of the LCG state, scaled down
+def sym_of(x: Int): Int = (mod(x / 65536, 64) * mod(x / 4194304, 64)) / 64
+
+def make_syms(n: Int, x: Int): List[Int] =
+  if (n == 0) {
+    Nil()
+  } else {
+    val y = lcg(x)
+    Cons(sym_of(y), make_syms(n - 1, y))
+  }
+
+def zeros(k: Int): List[Int] =
+  if (k == 0) { Nil() } else { Cons(0, zeros(k - 1)) }
+
+def incr_at(l: List[Int], s: Int): List[Int] =
+  l match {
+    case Nil() => Nil()
+    case Cons(c, cs) =>
+      if (s == 0) {
+        Cons(c + 1, cs)
+      } else {
+        Cons(c, incr_at(cs, s - 1))
+      }
+  }
+
+def count_syms(syms: List[Int], counts: List[Int]): List[Int] =
+  syms match {
+    case Nil() => counts
+    case Cons(s, ss) => count_syms(ss, incr_at(counts, s))
+  }
+
+def pq_insert(w: Int, t: HTree, q: PQueue): PQueue =
+  q match {
+    case PNil() => PCons(w, t, PNil())
+    case PCons(w2, t2, rest) =>
+      if (w2 <= w) {
+        PCons(w2, t2, pq_insert(w, t, rest))
+      } else {
+        PCons(w, t, q)
+      }
+  }
+
+def init_queue(counts: List[Int], s: Int, q: PQueue): PQueue =
+  counts match {
+    case Nil() => q
+    case Cons(c, cs) =>
+      if (c == 0) {
+        init_queue(cs, s + 1, q)
+      } else {
+        init_queue(cs, s + 1, pq_insert(c, HLeaf(s), q))
+      }
+  }
+
+def build_tree(q: PQueue): HTree =
+  q match {
+    case PNil() => HLeaf(0)
+    case PCons(_, t1, PNil()) => t1
+    case PCons(w1, t1, PCons(w2, t2, rest2)) =>
+      build_tree(pq_insert(w1 + w2, HNode(t1, t2), rest2))
+  }
+
+// a lone leaf (n = 0 or a single distinct symbol) gets a dummy sibling, so every code has >= 1 bit
+def ensure_node(t: HTree): HTree =
+  t match {
+    case HLeaf(s) => HNode(HLeaf(s), HLeaf(mod(s + 1, 64)))
+    case HNode(l, r) => t
+  }
+
+def rev_loop(l: List[Int], acc: List[Int]): List[Int] =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => rev_loop(xs, Cons(x, acc))
+  }
+
+def rev(l: List[Int]): List[Int] = rev_loop(l, Nil())
+
+def make_table(t: HTree, path: List[Int], acc: Table): Table =
+  t match {
+    case HLeaf(s) => TCons(s, rev(path), acc)
+    case HNode(l, r) => make_table(l, Cons(0, path), make_table(r, Cons(1, path), acc))
+  }
+
+def lookup_code(s: Int, tbl: Table): List[Int] =
+  tbl match {
+    case TNil() => Nil()
+    case TCons(s2, code, rest) =>
+      if (s == s2) {
+        code
+      } else {
+        lookup_code(s, rest)
+      }
+  }
+
+def append_list(l1: List[Int], l2: List[Int]): List[Int] =
+  l1 match {
+    case Nil() => l2
+    case Cons(x, xs) => Cons(x, append_list(xs, l2))
+  }
+
+// encodes the reversed symbol list back to front, prepending each code
+def encode(syms_rev: List[Int], tbl: Table, acc: List[Int]): List[Int] =
+  syms_rev match {
+    case Nil() => acc
+    case Cons(s, ss) => encode(ss, tbl, append_list(lookup_code(s, tbl), acc))
+  }
+
+def decode(bits: List[Int], node: HTree, root: HTree, acc: List[Int]): List[Int] =
+  node match {
+    case HLeaf(s) => decode(bits, root, root, Cons(s, acc))
+    case HNode(l, r) =>
+      bits match {
+        case Nil() => rev(acc)
+        case Cons(b, bs) =>
+          if (b == 0) {
+            decode(bs, l, root, acc)
+          } else {
+            decode(bs, r, root, acc)
+          }
+      }
+  }
+
+def list_len(l: List[Int], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(_, xs) => list_len(xs, acc + 1)
+  }
+
+def checksum(l: List[Int], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => checksum(xs, mod((acc * 31) + x, 1000000007))
+  }
+
+def run(n: Int): Int = {
+  val syms = make_syms(n, 42)
+  val counts = count_syms(syms, zeros(64))
+  val tree = ensure_node(build_tree(init_queue(counts, 0, PNil())))
+  val tbl = make_table(tree, Nil(), TNil())
+  val bits = encode(rev(syms), tbl, Nil())
+  val decoded = decode(bits, tree, tree, Nil())
+  mod(list_len(bits, 0) + checksum(decoded, 0), 1000000007)
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Interp_lib.sml
+in
+  Interp_mlton.sml
+end

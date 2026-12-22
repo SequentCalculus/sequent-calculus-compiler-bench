@@ -1,0 +1,54 @@
+import args
+
+type Item {
+  Item(weight: Int, value: Int)
+}
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+// n items with weights 1..100 and values 1..1000, drawn from the LCG starting at `seed`.
+def make_items(n: Int, seed: Int): List[Item] =
+  if (n == 0) {
+    Nil()
+  } else {
+    val x1 = lcg(seed)
+    val x2 = lcg(x1)
+    Cons(Item(mod(x1, 100) + 1, mod(x2, 1000) + 1), make_items(n - 1, x2))
+  }
+
+def total_weight(items: List[Item], acc: Int): Int =
+  items match {
+    case Nil() => acc
+    case Cons(Item(w, v), rest) => total_weight(rest, acc + w)
+  }
+
+def max_int(a: Int, b: Int): Int =
+  if (a < b) { b } else { a }
+
+// Naive 0/1 knapsack: either skip the first item or (if it fits) take it.
+def best(items: List[Item], cap: Int): Int =
+  items match {
+    case Nil() => 0
+    case Cons(Item(w, v), rest) =>
+      val skip = best(rest, cap)
+      if (w <= cap) {
+        max_int(skip, v + best(rest, cap - w))
+      } else {
+        skip
+      }
+  }
+
+def run(n: Int): Int = {
+  val items = make_items(n, 42)
+  best(items, total_weight(items, 0) / 2)
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

@@ -1,0 +1,96 @@
+import args
+
+type Step {
+  Done()
+  More(perm: List[Int], counts: List[Int])
+}
+
+def range(i: Int, n: Int): List[Int] =
+  if (n < i) { Nil() } else { Cons(i, range(i + 1, n)) }
+
+def append_list(l1: List[Int], l2: List[Int]): List[Int] =
+  l1 match {
+    case Nil() => l2
+    case Cons(x, xs) => Cons(x, append_list(xs, l2))
+  }
+
+// Reverse the first h elements of l (acc collects them reversed).
+def rev_prefix(l: List[Int], h: Int, acc: List[Int]): List[Int] =
+  if (h == 0) {
+    append_list(acc, l)
+  } else {
+    l match {
+      case Nil() => acc
+      case Cons(x, xs) => rev_prefix(xs, h - 1, Cons(x, acc))
+    }
+  }
+
+def count_flips(perm: List[Int], acc: Int): Int =
+  perm match {
+    case Nil() => acc
+    case Cons(h, t) =>
+      if (h == 1) {
+        acc
+      } else {
+        count_flips(rev_prefix(perm, h, Nil()), acc + 1)
+      }
+  }
+
+def insert_at(l: List[Int], j: Int, x: Int): List[Int] =
+  if (j == 0) {
+    Cons(x, l)
+  } else {
+    l match {
+      case Nil() => Cons(x, Nil())
+      case Cons(y, ys) => Cons(y, insert_at(ys, j - 1, x))
+    }
+  }
+
+// Rotate the first m elements of perm to the left by one.
+def rotate(perm: List[Int], m: Int): List[Int] =
+  perm match {
+    case Nil() => Nil()
+    case Cons(x, xs) => insert_at(xs, m - 1, x)
+  }
+
+// Counters for the indices i..r-1 are reset to (index + 1), in front of rest.
+def reset_counts(i: Int, r: Int, rest: List[Int]): List[Int] =
+  if (i == r) { rest } else { Cons(i + 1, reset_counts(i + 1, r, rest)) }
+
+// Next permutation, as in the reference program; counts holds the counters for indices r..n-1.
+def next_perm(perm: List[Int], r: Int, counts: List[Int]): Step =
+  counts match {
+    case Nil() => Done()
+    case Cons(c, cs) =>
+      val p = rotate(perm, r + 1)
+      if (1 < c) {
+        More(p, reset_counts(1, r, Cons(c - 1, cs)))
+      } else {
+        next_perm(p, r + 1, cs)
+      }
+  }
+
+def max_int(a: Int, b: Int): Int =
+  if (a < b) { b } else { a }
+
+def fannkuch(perm: List[Int], counts: List[Int], sign: Int, checksum: Int, maxflips: Int): Int = {
+  val flips = count_flips(perm, 0)
+  val cs = checksum + (sign * flips)
+  val mf = max_int(maxflips, flips)
+  next_perm(perm, 1, counts) match {
+    case Done() => (cs * 100) + mf
+    case More(p, c) => fannkuch(p, c, 0 - sign, cs, mf)
+  }
+}
+
+def run(n: Int): Int = fannkuch(range(1, n), range(2, n), 1, 0, 0)
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

@@ -4,8 +4,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
-    #effekt.url = "github:jiribenes/effekt-nix";
-    effekt.url = "github:MarcoTz/effekt-nix";
+    effekt.url = "github:jiribenes/effekt-nix";
+    #effekt.url = "github:MarcoTz/effekt-nix";
     scc = {
       url =
         "git+ssh://git@github.com/SequentCalculus/sequent-calculus-compiler";
@@ -16,9 +16,11 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        effekt-lib = effekt.lib.${system};
-        effektBackends = with effekt-lib.effektBackends; [ llvm ];
-        effektBuild = effekt-lib.getEffekt { backends = effektBackends; };
+        effekt-lib = effekt.lib.mkLib pkgs;
+        effektBuild = effekt-lib.getEffekt {
+          version = "0.89.0";
+          backends = bs: [ bs.llvm ];
+        };
         rustPlatform = pkgs.rustPlatform;
         dependencies = [
           #compilers
@@ -64,6 +66,7 @@
       devShells = {
         sccShell = pkgs.mkShell {
           buildInputs = [ self.packages.${system}.default ];
+          packages = dependencies ++ [ pkgs.cargo pkgs.gnumake ];
 
           shellHook = ''
             export name=""

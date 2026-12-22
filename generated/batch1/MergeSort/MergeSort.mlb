@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  MergeSort_lib.sml
+in
+  MergeSort_mlton.sml
+end

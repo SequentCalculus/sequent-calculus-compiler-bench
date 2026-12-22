@@ -1,0 +1,59 @@
+import args
+
+type Tree {
+  Leaf()
+  Node(left: Tree, right: Tree)
+}
+
+def make(d: Int): Tree =
+  if (d == 0) {
+    Node(Leaf(), Leaf())
+  } else {
+    Node(make(d - 1), make(d - 1))
+  }
+
+def check(t: Tree): Int =
+  t match {
+    case Leaf() => 0
+    case Node(l, r) => 1 + check(l) + check(r)
+  }
+
+def pow2(n: Int): Int =
+  if (n == 0) { 1 } else { 2 * pow2(n - 1) }
+
+def max(a: Int, b: Int): Int =
+  if (a < b) { b } else { a }
+
+def loop_iters(i: Int, d: Int, acc: Int): Int =
+  if (i == 0) {
+    acc
+  } else {
+    loop_iters(i - 1, d, acc + check(make(d)))
+  }
+
+def loop_depths(d: Int, min_depth: Int, max_depth: Int, acc: Int): Int =
+  if (max_depth < d) {
+    acc
+  } else {
+    val iters = pow2(max_depth - d + min_depth)
+    loop_depths(d + 2, min_depth, max_depth, acc + loop_iters(iters, d, 0))
+  }
+
+def run(n: Int): Int = {
+  val min_depth = 4
+  val max_depth = max(min_depth + 2, n)
+  val stretch = check(make(max_depth + 1))
+  val long_lived = make(max_depth)
+  val res = loop_depths(min_depth, min_depth, max_depth, 0)
+  stretch + res + check(long_lived)
+}
+
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

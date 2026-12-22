@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  RBTreeCK_lib.sml
+in
+  RBTreeCK_mlton.sml
+end

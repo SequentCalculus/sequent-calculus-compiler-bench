@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  Coins_lib.sml
+in
+  Coins_mlton.sml
+end

@@ -3,7 +3,7 @@ use lib::{
     errors::Error,
     test_utils::{TestResult, setup},
 };
-use std::str;
+use std::{path::PathBuf, str};
 
 fn main() -> Result<(), Error> {
     let mut args = std::env::args();
@@ -15,8 +15,9 @@ fn main() -> Result<(), Error> {
 
     setup()?;
 
+    let path = PathBuf::from(&bench_name);
     println!("Testing {bench_name}");
-    let bench = Benchmark::new(&bench_name, &[])?;
+    let bench = Benchmark::new(&bench_name, path, &[])?;
     for lang in bench.languages.iter() {
         bench.compile(lang)?;
         let res = bench.run(lang, true)?;

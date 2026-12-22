@@ -1,0 +1,135 @@
+import args
+
+// Binomial heap (Okasaki, Purely Functional Data Structures, Section 3.2):
+// a list of binomial trees in increasing order of rank
+
+type Tree {
+  Node(rank: Int, elem: Int, children: List[Tree])
+}
+
+def lcg(x: Int): Int = mod((x * 1103515245) + 12345, 2147483648)
+
+def make_list(n: Int, x: Int): List[Int] =
+  if (n == 0) {
+    Nil()
+  } else {
+    val y = lcg(x)
+    Cons(y, make_list(n - 1, y))
+  }
+
+def rev(l: List[Tree], acc: List[Tree]): List[Tree] =
+  l match {
+    case Nil() => acc
+    case Cons(t, ts) => rev(ts, Cons(t, acc))
+  }
+
+def rank(t: Tree): Int =
+  t match {
+    case Node(r, _, _) => r
+  }
+
+def root(t: Tree): Int =
+  t match {
+    case Node(_, x, _) => x
+  }
+
+def link(t1: Tree, t2: Tree): Tree =
+  t1 match {
+    case Node(r, x1, c1) => t2 match {
+      case Node(_, x2, c2) =>
+        if (x1 <= x2) {
+          Node(r + 1, x1, Cons(t2, c1))
+        } else {
+          Node(r + 1, x2, Cons(t1, c2))
+        }
+    }
+  }
+
+def ins_tree(t: Tree, ts: List[Tree]): List[Tree] =
+  ts match {
+    case Nil() => Cons(t, Nil())
+    case Cons(t2, ts2) =>
+      if (rank(t) < rank(t2)) {
+        Cons(t, ts)
+      } else {
+        ins_tree(link(t, t2), ts2)
+      }
+  }
+
+def insert(x: Int, ts: List[Tree]): List[Tree] = ins_tree(Node(0, x, Nil()), ts)
+
+def merge(ts1: List[Tree], ts2: List[Tree]): List[Tree] =
+  ts1 match {
+    case Nil() => ts2
+    case Cons(t1, ts1r) => ts2 match {
+      case Nil() => ts1
+      case Cons(t2, ts2r) =>
+        if (rank(t1) < rank(t2)) {
+          Cons(t1, merge(ts1r, ts2))
+        } else if (rank(t2) < rank(t1)) {
+          Cons(t2, merge(ts1, ts2r))
+        } else {
+          ins_tree(link(t1, t2), merge(ts1r, ts2r))
+        }
+    }
+  }
+
+def remove_min_tree(ts: List[Tree]): (Tree, List[Tree]) =
+  ts match {
+    case Nil() => (Node(0, -1, Nil()), Nil())
+    case Cons(t, Nil()) => (t, Nil())
+    case Cons(t, rest) =>
+      remove_min_tree(rest) match {
+        case (t2, ts2) =>
+          if (root(t) <= root(t2)) {
+            (t, rest)
+          } else {
+            (t2, Cons(t, ts2))
+          }
+      }
+  }
+
+def find_min(ts: List[Tree]): Int =
+  remove_min_tree(ts) match {
+    case (t, _) => root(t)
+  }
+
+def delete_min(ts: List[Tree]): List[Tree] =
+  remove_min_tree(ts) match {
+    case (Node(_, _, ts1), ts2) => merge(rev(ts1, Nil()), ts2)
+  }
+
+def build(l: List[Int], h: List[Tree]): List[Tree] =
+  l match {
+    case Nil() => h
+    case Cons(x, xs) => build(xs, insert(x, h))
+  }
+
+// repeatedly remove the minimum, producing the sorted list
+def drain(h: List[Tree]): List[Int] =
+  h match {
+    case Nil() => Nil()
+    case Cons(_, _) => Cons(find_min(h), drain(delete_min(h)))
+  }
+
+def heap_sort(l: List[Int]): List[Int] = drain(build(l, Nil()))
+
+def checksum(l: List[Int], acc: Int): Int =
+  l match {
+    case Nil() => acc
+    case Cons(x, xs) => checksum(xs, mod((acc * 31) + x, 1000000007))
+  }
+
+def run(n: Int): Int = {
+  val l = make_list(n, 42)
+  checksum(heap_sort(l), 0)
+}
+def main() =
+  commandLineArgs() match {
+    case Cons(n_str, Nil()) =>
+      with crash("Please provide Integer Arguments")
+      val n = string::toInt(n_str)
+      val res = run(n)
+      println(res)
+    case _ => panic("Expected Arguments \"n\"")
+  }

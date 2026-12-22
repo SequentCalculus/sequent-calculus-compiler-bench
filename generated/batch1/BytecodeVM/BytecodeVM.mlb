@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+local
+  BytecodeVM_lib.sml
+in
+  BytecodeVM_mlton.sml
+end

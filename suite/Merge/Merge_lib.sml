@@ -26,7 +26,7 @@ structure Merge = struct
        | (x1 :: xs1, x2 :: xs2) =>
            if x1 <= x2
            then x1 :: (merge xs1 l2)
-           else x2 :: (merge l2 xs2)
+           else x2 :: (merge l1 xs2)
 
   fun main_loop iters l1 l2 =
   let val res = merge l1 l2
