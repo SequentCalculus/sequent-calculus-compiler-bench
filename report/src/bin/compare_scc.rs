@@ -21,7 +21,7 @@ const FONT_SIZE: u32 = 16;
 
 #[derive(Parser)]
 struct Args {
-    /// CSV with columns benchmark_name,code_size_old,code_size_new,mean_time_old,mean_time_new
+    /// CSV with columns benchmark_name,code_size_old,code_size_new,min_time_old,min_time_new
     #[arg(long, default_value = "results/scc_comparison.csv")]
     csv: PathBuf,
     #[arg(long, default_value = "results/plots")]
@@ -293,7 +293,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             file: "comparison_runtime.svg",
             title: format!("{}Run time vs. {}", args.title_prefix, args.old_label),
             x_desc: format!("Run time relative to {} (lower is faster)", args.old_label),
-            footnote: "Mean of hyperfine runs. Grey names: same instruction count on both."
+            footnote: "Minimum of hyperfine runs. Grey names: same instruction count on both."
                 .to_owned(),
         },
         runtime,
