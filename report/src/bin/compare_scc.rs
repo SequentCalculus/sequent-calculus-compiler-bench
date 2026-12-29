@@ -20,6 +20,8 @@ const FONT: &str = "sans-serif";
 const FONT_SIZE: u32 = 16;
 
 #[derive(Parser)]
+// Lets `make compare-scc args=...` override the labels set by the Makefile
+#[command(args_override_self = true)]
 struct Args {
     /// CSV with columns benchmark_name,code_size_old,code_size_new,min_time_old,min_time_new
     #[arg(long, default_value = "results/scc_comparison.csv")]

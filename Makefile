@@ -22,7 +22,7 @@ else
 endif
 
 non_scc_languages = --exclude-language rust,mlton,smlnj,ocaml,effekt,koka
- 
+
 .PHONY: bench-scc
 bench-scc:
 ifeq ($(name),)
@@ -31,11 +31,14 @@ else
 	ulimit -s $(stack_size) && cargo run -- -n $(name) $(non_scc_languages)
 endif
 
-# See `extract_scc.R` for expected directories
+# Names of the two runs to compare
+old = old
+new = new
+
 .PHONY: compare-scc
 compare-scc:
-	Rscript extract_scc.R
-	cargo run -p report --bin compare_scc -- $(args)
+	Rscript extract_scc.R "$(old)" "$(new)"
+	cargo run -p report --bin compare_scc -- --old-label "$(old)" --new-label "$(new)" $(args)
 
 .PHONY: plots
 plots:

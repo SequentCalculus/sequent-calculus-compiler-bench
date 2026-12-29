@@ -1,9 +1,12 @@
 #!/usr/bin/env Rscript
-# Compare two `make bench-scc` runs ("old" and "new").
+# Compare two `make bench-scc` runs.
+#
+# Usage: Rscript extract_scc.R <old> <new>
+#    or: make compare-scc old=<old> new=<new>
 #
 # Run from the benchmarks directory after moving the outputs of each run:
-#   results/raw             -> results/old         and  results/new
-#   target_scc/assembly/... -> target_scc/assembly/old  and  target_scc/assembly/new
+#   results/raw             -> results/<old>         and  results/<new>
+#   target_scc/assembly/... -> target_scc/assembly/<old>  and  target_scc/assembly/<new>
 #
 # Writes results/scc_comparison.csv with the columns
 #   benchmark_name, code_size_old, code_size_new, min_time_old, min_time_new
@@ -14,8 +17,10 @@
 # Also writes the same data as a Markdown table to results/scc_comparison.md,
 # with new/old ratios and their geometric means.
 
-old <- "old"
-new <- "new"
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) != 2) stop("Usage: Rscript extract_scc.R <old> <new>")
+old <- args[1]
+new <- args[2]
 results_old  <- paste("results/", old, sep = "")
 results_new  <- paste("results/", new, sep = "")
 assembly_old <- paste("target_scc/assembly/", old, sep = "")
@@ -97,15 +102,18 @@ table_rows <- paste0(
   " |"
 )
 markdown <- c(
-  "# SCC comparison: old vs. new",
+  paste0("# SCC comparison: ", old, " vs. ", new),
   "",
-  "| Benchmark | Instructions (old) | Instructions (new) | Size ratio | Min time old (s) | Min time new (s) | Time ratio |",
+  paste0(
+    "| Benchmark | Instructions (", old, ") | Instructions (", new, ") | Size ratio",
+    " | Min time ", old, " (s) | Min time ", new, " (s) | Time ratio |"
+  ),
   "|---|--:|--:|--:|--:|--:|--:|",
   table_rows,
   paste0("| **Geometric mean** | | | **", format_ratio(geometric_mean(size_ratio)),
          "** | | | **", format_ratio(geometric_mean(time_ratio)), "** |"),
   "",
-  "Ratios are new / old: below 1.00× means the new version is smaller or faster;",
+  paste0("Ratios are ", new, " / ", old, ": below 1.00× means ", new, " is smaller or faster;"),
   "above 1.00× means it is larger or slower."
 )
 writeLines(markdown, markdown_file, useBytes = TRUE)
