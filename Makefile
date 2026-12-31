@@ -21,17 +21,15 @@ else
 	ulimit -s $(stack_size) && cargo run -- -n $(name)
 endif
 
-non_scc_languages = --exclude-language rust,mlton,smlnj,ocaml,effekt,koka
-
 .PHONY: bench-scc
 bench-scc:
 ifeq ($(name),)
-	ulimit -s $(stack_size) && cargo run -- $(non_scc_languages)
+	ulimit -s $(stack_size) && cargo run -- --scc-compare
 else
-	ulimit -s $(stack_size) && cargo run -- -n $(name) $(non_scc_languages)
+	ulimit -s $(stack_size) && cargo run -- -n $(name) --scc-compare
 endif
 
-# Names of the two runs to compare
+# Labels for the two versions compared
 old = old
 new = new
 
@@ -42,7 +40,7 @@ compare-scc:
 
 .PHONY: plots
 plots:
-	cargo run -p report
+	cargo run -p report --bin report
 
 .PHONY: clean
 clean:

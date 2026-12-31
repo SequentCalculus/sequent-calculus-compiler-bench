@@ -1,13 +1,14 @@
 #![allow(unused_imports)]
 use super::{
     errors::Error,
-    paths::{bin_path_aarch, bin_path_x86},
+    paths::{SCC_COMPARE_PATH, bin_path_aarch, bin_path_x86},
 };
 use std::{fmt, path::PathBuf, process::Command, str::FromStr};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BenchmarkLanguage {
     Scc,
+    SccCompare,
     Rust,
     SmlMlton,
     SmlNj,
@@ -44,7 +45,7 @@ impl BenchmarkLanguage {
 
     pub fn ext(&self) -> &str {
         match self {
-            BenchmarkLanguage::Scc => "sc",
+            BenchmarkLanguage::Scc | BenchmarkLanguage::SccCompare => "sc",
             BenchmarkLanguage::Rust => "rs",
             BenchmarkLanguage::SmlNj => "cm",
             BenchmarkLanguage::SmlMlton => "mlb",
@@ -57,6 +58,7 @@ impl BenchmarkLanguage {
     pub fn suffix(&self) -> &str {
         match self {
             BenchmarkLanguage::Scc => "scc",
+            BenchmarkLanguage::SccCompare => "scc-compare",
             BenchmarkLanguage::Rust => "rust",
             BenchmarkLanguage::SmlNj => "smlnj",
             BenchmarkLanguage::SmlMlton => "mlton",
@@ -93,10 +95,17 @@ impl BenchmarkLanguage {
         let out_path = bin_path_aarch().join(source_base);
 
         match self {
-            BenchmarkLanguage::Scc => {
-                let mut cmd = Command::new("scc");
+            BenchmarkLanguage::Scc | BenchmarkLanguage::SccCompare => {
+                let mut cmd = if *self == BenchmarkLanguage::SccCompare {
+                    let mut cmd = Command::new("scc-compare");
+                    cmd.current_dir(SCC_COMPARE_PATH);
+                    cmd
+                } else {
+                    Command::new("scc")
+                };
                 cmd.arg("codegen");
-                cmd.arg(source_file);
+                // absolute, because `scc-compare` runs in a different directory
+                cmd.arg(std::path::absolute(source_file).expect("Could not get absolute path"));
                 #[cfg(target_arch = "x86_64")]
                 cmd.arg("x86-64");
                 #[cfg(target_arch = "aarch64")]
@@ -176,6 +185,7 @@ impl fmt::Display for BenchmarkLanguage {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             BenchmarkLanguage::Scc => f.write_str("Compiling-SC"),
+            BenchmarkLanguage::SccCompare => f.write_str("Compiling-SC (compare)"),
             BenchmarkLanguage::Rust => f.write_str("Rust"),
             BenchmarkLanguage::SmlNj => f.write_str("SML/NJ"),
             BenchmarkLanguage::SmlMlton => f.write_str("MLton"),

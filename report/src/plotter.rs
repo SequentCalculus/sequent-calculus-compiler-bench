@@ -23,6 +23,9 @@ const CROSS_THICKNESS: u32 = 5;
 fn lang_color(lang: &BenchmarkLanguage) -> RGBColor {
     match lang {
         BenchmarkLanguage::Scc => BLACK,
+        BenchmarkLanguage::SccCompare => {
+            panic!("scc-compare results cannot be plotted, use `make compare-scc` instead")
+        }
         BenchmarkLanguage::OCaml => RGBColor(242, 145, 00),
         BenchmarkLanguage::Effekt => RGBColor(66, 36, 70),
         BenchmarkLanguage::Koka => RGBColor(27, 66, 83),

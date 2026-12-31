@@ -3,11 +3,11 @@ use super::{
     config::Config,
     errors::Error,
     langs::BenchmarkLanguage,
-    paths::{PLOTS_PATH, RAW_PATH, SUITE_PATH, bin_path_aarch, bin_path_x86},
+    paths::{PLOTS_PATH, RAW_PATH, SCC_COMPARE_PATH, SUITE_PATH, bin_path_aarch, bin_path_x86},
 };
 use std::{
-    fs::{create_dir_all, read_dir},
-    path::PathBuf,
+    fs::{create_dir_all, read_dir, rename},
+    path::{Path, PathBuf},
     process::Command,
     str,
 };
@@ -111,6 +111,12 @@ impl Benchmark {
         let mut source_path = self.base_path.clone().join(&self.name);
         source_path.set_extension(lang.ext());
 
+        if *lang == BenchmarkLanguage::SccCompare {
+            create_dir_all(SCC_COMPARE_PATH).map_err(|err| {
+                Error::file_access(Path::new(SCC_COMPARE_PATH), "create directory", err)
+            })?;
+        }
+
         let mut compile_cmd = lang.compile_cmd(&source_path, self.config.heap_size);
 
         let out = compile_cmd
@@ -122,6 +128,14 @@ impl Benchmark {
             str::from_utf8(&out.stdout).unwrap_or(""),
             str::from_utf8(&out.stderr).unwrap_or(""),
         ))?;
+        // move scc-compare binaries next to the others
+        if *lang == BenchmarkLanguage::SccCompare {
+            let bin_path = self.bin_path(lang)?;
+            let compiled_path =
+                Path::new(SCC_COMPARE_PATH).join(bin_path.with_file_name(&self.name));
+            rename(&compiled_path, &bin_path)
+                .map_err(|err| Error::file_access(&compiled_path, "move compiled", err))?;
+        }
         // for Koka, we have to make the generated binary executable
         if let BenchmarkLanguage::Koka = lang {
             let bin_path = self.bin_path(lang)?;

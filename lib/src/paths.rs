@@ -6,6 +6,9 @@ pub const BIN_PATH: &str = "target_scc/bin/";
 pub const BIN_X86: &str = "x86_64";
 pub const BIN_AARCH: &str = "aarch_64";
 
+/// Separate working directory of `scc-compare`
+pub const SCC_COMPARE_PATH: &str = "target_scc/scc-compare";
+
 pub const RAW_PATH: &str = "results/raw";
 pub const PLOTS_PATH: &str = "results/plots";
 

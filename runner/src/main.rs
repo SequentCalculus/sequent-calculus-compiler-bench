@@ -15,9 +15,12 @@ pub struct Args {
     /// Optional: Run benchmark instead of hyperfine
     #[arg(long, short)]
     exec: bool,
-    /// Optional: Exclude languages, comma-separated (e.g. rust,ocaml)
-    #[arg(long, value_delimiter = ',')]
+    /// Optional: Exclude languages, comma-separated
+    #[arg(long, value_delimiter = ',', group = "languages")]
     exclude_language: Vec<BenchmarkLanguage>,
+    /// Optional: Only compare two scc versions
+    #[arg(long, group = "languages")]
+    scc_compare: bool,
     /// Optional: Exclude benchmark
     #[arg(long)]
     exclude_bench: Vec<String>,
@@ -25,11 +28,17 @@ pub struct Args {
 
 fn run() -> Result<(), Error> {
     let args = Args::parse();
-    let benchmarks;
+    let mut benchmarks;
     if let Some(name) = args.name {
         benchmarks = vec![Benchmark::new(&name, &args.exclude_language)?];
     } else {
         benchmarks = Benchmark::load_all(&args.exclude_language, &args.exclude_bench)?;
+    }
+
+    if args.scc_compare {
+        for benchmark in benchmarks.iter_mut() {
+            benchmark.languages = vec![BenchmarkLanguage::SccCompare, BenchmarkLanguage::Scc];
+        }
     }
 
     for benchmark in benchmarks {

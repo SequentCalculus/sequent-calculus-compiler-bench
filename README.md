@@ -63,6 +63,18 @@ mv suite/EvenoddGoto/evenoddgoto.kk suite/EvenoddGoto/evenoddgoto_kk
 
 The MLton version of this benchmark is already excluded, because it takes very long.
 
+### Comparing two scc versions
+
+To compare runtime and code size of two versions of `scc`, install the old one as `scc-compare` and the new one as `scc`.
+
+```
+make bench-scc
+make compare-scc old=main new=my-branch
+```
+
+where `old` and `new` are only used as labels. This generates
+two tables and plots.
+
 ### Results
 
 The raw results will be stored under `results/raw/`.
